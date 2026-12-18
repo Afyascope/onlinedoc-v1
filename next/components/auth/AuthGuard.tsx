@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import type { UserRole } from "@/types/auth";
 import { getClinicianStatus } from "@/lib/clinician-status";
-import { isAdminPath } from "@/lib/admin-route-path.mjs";
+import { isAdminPath, stripLocalePrefix } from "@/lib/admin-route-path.mjs";
+import { getLocaleFromPathname, localizedPath } from "@/lib/locale-path.mjs";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -21,28 +22,30 @@ export function AuthGuard({ children, allowedRoles, requiredClinicianStatus, fal
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       const currentPath = window.location.pathname;
-      router.push(`/login?redirect=${encodeURIComponent(currentPath)}`);
+      const locale = getLocaleFromPathname(currentPath);
+      router.push(`${localizedPath(locale, "/login")}?redirect=${encodeURIComponent(currentPath)}`);
     }
   }, [isLoading, isAuthenticated, router]);
 
   useEffect(() => {
     if (isLoading || !isAuthenticated || !user) return;
     const path = window.location.pathname;
+    const locale = getLocaleFromPathname(path);
+    const pathWithoutLocale = stripLocalePrefix(path);
     const status = user.role === "clinician" ? getClinicianStatus(user) : null;
     if (user.role === "clinician" && status !== "APPROVED") {
       const target = status === "REJECTED" ? "/dashboard/clinician/rejected" : "/dashboard/clinician/pending";
-      if (!path.endsWith(target)) router.replace(target);
+      if (!path.endsWith(target)) router.replace(localizedPath(locale, target));
       return;
     }
-    if (role === "clinician" && path.startsWith("/dashboard/patient")) router.replace("/dashboard/clinician");
+    if (role === "clinician" && pathWithoutLocale.startsWith("/dashboard/patient")) router.replace(localizedPath(locale, "/dashboard/clinician"));
     if (requiredClinicianStatus && status !== requiredClinicianStatus) {
-      router.replace(status === "APPROVED" ? "/dashboard/clinician" : `/dashboard/clinician/${status?.toLowerCase() || "pending"}`);
+      router.replace(localizedPath(locale, status === "APPROVED" ? "/dashboard/clinician" : `/dashboard/clinician/${status?.toLowerCase() || "pending"}`));
       return;
     }
-    if (role === "patient" && path.startsWith("/dashboard/clinician")) router.replace("/dashboard/patient");
+    if (role === "patient" && pathWithoutLocale.startsWith("/dashboard/clinician")) router.replace(localizedPath(locale, "/dashboard/patient"));
     if (role === "admin" && !isAdminPath(path)) {
-      const locale = path.match(/^\/(en|fr)(?:\/|$)/)?.[1];
-      router.replace(`${locale ? `/${locale}` : ""}/dashboard/admin`);
+      router.replace(localizedPath(locale, "/dashboard/admin"));
     }
   }, [isLoading, isAuthenticated, user, role, requiredClinicianStatus, router]);
 

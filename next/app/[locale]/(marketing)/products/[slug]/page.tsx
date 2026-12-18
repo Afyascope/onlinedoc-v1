@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/container";
-import { AmbientColor } from "@/components/decorations/ambient-color";
 import { SingleProduct } from "@/components/products/single-product";
 import DynamicZoneManager from '@/components/dynamic-zone/manager'
 import { absoluteUrl, OPEN_GRAPH_LOCALE } from "@/lib/seo/alternates";
+import { parseMetaRobots } from "@/lib/shared/metadata";
 import { strapiImage } from "@/lib/strapi/strapiImage";
 import { ProductSchema, BreadcrumbSchema } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -36,10 +36,12 @@ export async function generateMetadata({
     pageData?.seo?.metaDescription ||
     pageData?.description ||
     `Download ${pageData?.name || "this digital health resource"} from OnlineDoc Healthcare.`;
+  const robots = parseMetaRobots(pageData?.seo?.metaRobots);
 
   const metadata: Metadata = {
     title: pageData?.name,
     description,
+    ...(robots ? { robots } : {}),
     alternates: { canonical },
     openGraph: {
       title: pageData?.name,
@@ -104,10 +106,9 @@ export default async function SingleProductPage({
         price={product.price}
         priceCurrency="KES"
       />
-      <AmbientColor />
       <Container className="pt-24 pb-16 md:pt-28 md:pb-20">
         <Breadcrumbs items={breadcrumbs} />
-        <SingleProduct product={clientProduct} />
+        <SingleProduct product={clientProduct} locale={params.locale} />
       </Container>
 
       {product?.dynamic_zone && (<DynamicZoneManager dynamicZone={clientDynamicZone} locale={params.locale} />)}

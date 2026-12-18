@@ -5,7 +5,7 @@ import Balancer from "react-wrap-balancer";
 
 export const Subheading = ({
   className,
-  as: Tag = "h2",
+  as: Tag = "p",
   children,
   ...props
 }: {
@@ -18,12 +18,10 @@ export const Subheading = ({
   return (
     <Tag
       className={cn(
-        // FIX 1: Increased text size for better readability (text-base instead of text-sm)
-        "text-base md:text-lg max-w-4xl text-left my-4 mx-auto",
-        // FIX 2: Removed 'text-muted' and added 'text-neutral-200' (High contrast for dark mode)
-        "text-secondary text-center font-normal",
+        "mx-auto my-4 max-w-3xl text-center font-secondary text-base font-normal leading-7 text-neutral-600 sm:text-lg",
         className
       )}
+      {...props}
     >
       <Balancer>{children}</Balancer>
     </Tag>

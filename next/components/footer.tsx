@@ -1,70 +1,49 @@
 import React from "react";
 import { Logo } from "@/components/logo";
 import { Link } from "next-view-transitions";
-import { cn } from "@/lib/utils";
 import { FaXTwitter, FaLinkedin, FaGithub, FaInstagram, FaFacebook } from "react-icons/fa6";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
+import { localizedPath } from "@/lib/locale-path.mjs";
 
-export const Footer = async ({ data, locale }: { data: any, locale: string }) => {
+export const Footer = ({ data, locale }: { data: any; locale: string }) => {
+  const copy = getPublicUiCopy(locale).footer;
+
   return (
-    <div className="relative">
-      <div 
-        className={cn(
-          "border-t px-8 pt-20 pb-10 relative",
-          "bg-surface border-border"
-        )}
-      >
-        <div className="max-w-7xl mx-auto text-sm text-neutral-600 flex flex-col md:flex-row justify-between items-start gap-10">
-          
-          <div>
-            <div className="mr-4 md:flex mb-6">
-              {data?.logo?.image && (
-                <Logo image={data?.logo?.image} />
-              )}
-            </div>
-            
-            <div className="max-w-xs font-secondary text-neutral-600 leading-relaxed text-sm">
-              {data?.description}
-            </div>
-            
-            <div className="mt-8 font-secondary text-neutral-500 text-xs">
-              {data?.copyright}
-            </div>
-            
-            <div className="mt-2 text-xs text-neutral-500 font-secondary">
-              Designed and Developed by{" "}
-              <a 
-                className="text-brand hover:text-brand-hover transition-colors duration-200 font-bold font-primary" 
-                href="https://portfolio-sigma-taupe-37.vercel.app/"
-              >
-                Eric M.Lugaya
-              </a>
-            </div>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-10 items-start w-full md:w-auto">
-            <div className="flex flex-col space-y-4">
-               <h3 className="text-primary font-bold font-primary">Company</h3>
-               <LinkSection links={data?.internal_links} locale={locale} />
-            </div>
+    <footer className="relative border-t border-border bg-surface">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-12 text-sm text-neutral-600 md:flex-row md:justify-between md:gap-16 md:px-10 md:py-16">
+        <div className="max-w-sm">
+          <Logo locale={locale} image={data?.logo?.image} className="mb-4 ml-0" />
+          {data?.description ? (
+            <p className="font-secondary text-sm leading-6 text-neutral-600">{data.description}</p>
+          ) : null}
+          {data?.copyright ? (
+            <p className="mt-6 font-secondary text-xs text-neutral-500">{data.copyright}</p>
+          ) : null}
+        </div>
 
-            <div className="flex flex-col space-y-4">
-                <h3 className="text-primary font-bold font-primary">Legal</h3>
-                <LinkSection links={ensureLegalLinks(data?.policy_links)} locale={locale} />
-            </div>
+        <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2 md:w-auto md:grid-cols-3">
+          <nav aria-label={copy.navigationLabel}>
+            <h2 className="font-primary text-sm font-bold text-primary">{copy.company}</h2>
+            <LinkSection links={data?.internal_links} locale={locale} />
+          </nav>
 
-            <div className="flex flex-col space-y-4">
-                <h3 className="text-primary font-bold font-primary">Connect</h3>
-                <SocialLinks links={data?.social_media_links} />
-            </div>
-          </div>
+          <nav aria-label={copy.legalNavigationLabel}>
+            <h2 className="font-primary text-sm font-bold text-primary">{copy.legal}</h2>
+            <LinkSection links={ensureLegalLinks(data?.policy_links)} locale={locale} />
+          </nav>
+
+          <nav aria-label={copy.socialNavigationLabel}>
+            <h2 className="font-primary text-sm font-bold text-primary">{copy.connect}</h2>
+            <SocialLinks links={data?.social_media_links} />
+          </nav>
         </div>
       </div>
-    </div>
+    </footer>
   );
 };
 
-const ensureLegalLinks = (links?: { text: string; URL: never | string }[]) => {
-  const configured = links ?? [];
+const ensureLegalLinks = (links?: { text: string; URL?: string }[]) => {
+  const configured = (links ?? []).filter((link) => Boolean(link?.text));
   const labels = new Set(configured.map((link) => link.text.trim().toLowerCase()));
   return [
     ...configured,
@@ -74,8 +53,11 @@ const ensureLegalLinks = (links?: { text: string; URL: never | string }[]) => {
   ];
 };
 
-const LinkSection = ({ links, locale }: { links?: { text: string; URL: never | string }[], locale: string }) => (
-  <div className="flex flex-col space-y-3">
+const linkClassName =
+  "inline-flex min-h-11 items-center text-sm font-secondary text-neutral-600 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded";
+
+const LinkSection = ({ links, locale }: { links?: { text: string; URL?: string }[]; locale: string }) => (
+  <ul className="mt-4 flex flex-col gap-2">
     {(links ?? []).map((link) => {
       const label = link.text.trim().toLowerCase();
       const legalPath = label === "privacy policy"
@@ -87,23 +69,36 @@ const LinkSection = ({ links, locale }: { links?: { text: string; URL: never | s
             : label === "cookie policy"
               ? `/${locale}/privacy-policy`
               : null;
+      const rawUrl = link.URL || "/";
+      const isExternal = /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("//");
+      const href = legalPath ?? (isExternal ? rawUrl : localizedPath(locale, rawUrl));
+
       return (
-      <Link
-        key={link.text}
-        className="transition-colors text-neutral-500 hover:text-brand text-sm font-secondary"
-        href={legalPath ?? `${link.URL.startsWith('http') ? '' : `/${locale}`}${link.URL}`}
-      >
-        {link.text}
-      </Link>
+        <li key={`${link.text}-${rawUrl}`}>
+          {isExternal ? (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClassName}
+            >
+              {link.text}
+            </a>
+          ) : (
+            <Link href={href} className={linkClassName}>
+              {link.text}
+            </Link>
+          )}
+        </li>
       );
     })}
-  </div>
+  </ul>
 );
 
-const SocialLinks = ({ links }: { links?: { text: string; URL: string }[] }) => {
+const SocialLinks = ({ links }: { links?: { text: string; URL?: string }[] }) => {
   const getIcon = (text: string) => {
     const lower = text.toLowerCase();
-    if (lower.includes("twitter") || lower.includes("x")) return <FaXTwitter />;
+    if (lower.includes("twitter") || lower === "x") return <FaXTwitter />;
     if (lower.includes("linkedin")) return <FaLinkedin />;
     if (lower.includes("github")) return <FaGithub />;
     if (lower.includes("instagram")) return <FaInstagram />;
@@ -111,24 +106,27 @@ const SocialLinks = ({ links }: { links?: { text: string; URL: string }[] }) => 
     return null;
   };
 
+  if (!links?.length) return null;
+
   return (
-    <div className="flex gap-4">
-      {links?.map((link) => {
+    <ul className="mt-4 flex flex-wrap gap-2">
+      {links.map((link) => {
         const icon = getIcon(link.text);
         return (
-          <a
-            key={link.text}
-            href={link.URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-neutral-500 hover:text-brand hover:scale-110 transition-all duration-200 text-xl"
-            title={link.text}
-            aria-label={link.text}
-          >
-            {icon ? icon : <span className="text-xs">{link.text}</span>}
-          </a>
+          <li key={`${link.text}-${link.URL}`}>
+            <a
+              href={link.URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-lg text-neutral-600 transition-colors hover:bg-brand-50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              title={link.text}
+              aria-label={link.text}
+            >
+              {icon ? <span aria-hidden="true">{icon}</span> : <span className="px-2 text-xs">{link.text}</span>}
+            </a>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 };

@@ -19,13 +19,13 @@
 export function toClientProduct(product: any): any {
   if (!product) return product;
 
-  const file = product.file;
-  const safeFile = file
-    ? { mime: file.mime ?? null, ext: file.ext ?? null }
-    : null;
-
-  const { dynamic_zone, images, ...rest } = product;
-  return { ...rest, images: Array.isArray(images) ? images.map(clientMedia) : images, file: safeFile };
+  const { dynamic_zone, images, file, ...rest } = product;
+  const safeFile = file ? { mime: file.mime ?? null, ext: file.ext ?? null } : null;
+  return {
+    ...sanitizeValue(rest),
+    images: Array.isArray(images) ? images.map(clientMedia) : images,
+    file: safeFile,
+  };
 }
 
 export function toClientProducts(products: any[]): any[] {
@@ -33,19 +33,46 @@ export function toClientProducts(products: any[]): any[] {
 }
 
 /**
- * Strips server-only file metadata from product relations embedded in a
- * product dynamic zone (e.g. `dynamic-zone.related-products`).
+ * Strips server-only file metadata from every product relation that can reach
+ * the browser through a dynamic zone. This includes direct `related-products`
+ * blocks, products nested under plans or other relations, and any unexpected
+ * `file` object included by an automatic CMS population middleware.
  */
-export function sanitizeProductDynamicZone(dynamicZone: any[]): any[] {
-  return (dynamicZone ?? []).map((component) => {
-    if (
-      component?.__component === "dynamic-zone.related-products" &&
-      Array.isArray(component.products)
-    ) {
-      return { ...component, products: toClientProducts(component.products) };
+export function sanitizeProductDynamicZone(dynamicZone: any): any[] {
+  return Array.isArray(dynamicZone) ? dynamicZone.map(sanitizeValue) : [];
+}
+
+function sanitizeValue(value: any): any {
+  if (Array.isArray(value)) return value.map(sanitizeValue);
+  if (!isPlainObject(value)) return value;
+
+  if (isProductLike(value)) return toClientProduct(value);
+
+  const sanitized: Record<string, any> = {};
+  for (const [key, child] of Object.entries(value as Record<string, any>)) {
+    if (key === "file" && isPlainObject(child)) {
+      sanitized[key] = { mime: child.mime ?? null, ext: child.ext ?? null };
+    } else if (key === "images" && Array.isArray(child)) {
+      sanitized[key] = child.map(clientMedia);
+    } else if (isProductLike(child)) {
+      sanitized[key] = toClientProduct(child);
+    } else {
+      sanitized[key] = sanitizeValue(child);
     }
-    return component;
-  });
+  }
+  return sanitized;
+}
+
+function isPlainObject(value: any): value is Record<string, any> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isProductLike(value: any): value is Record<string, any> {
+  return isPlainObject(value)
+    && !("__component" in value)
+    && "slug" in value
+    && ("file" in value || "images" in value)
+    && ("name" in value || "title" in value || "price" in value);
 }
 function clientMedia(media: any): any {
   if (!media || typeof media !== "object") return media;

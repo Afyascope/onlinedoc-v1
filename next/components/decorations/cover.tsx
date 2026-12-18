@@ -56,10 +56,8 @@ export const CircleIcon = ({
         ease: "linear",
         repeatDelay: delay,
       }}
-      // CHANGED: bg-white -> bg-[#00c2cb] (AfyaScope Cyan)
-      // This makes the rivets look like glowing LED indicators
       className={cn(
-        "pointer-events-none h-1.5 w-1.5 rounded-full bg-[#00c2cb] opacity-50 shadow-[0_0_5px_#00c2cb]",
+        "pointer-events-none h-1.5 w-1.5 rounded-full bg-brand opacity-50 shadow-[0_0_5px_#0F766E]",
         className
       )}
     ></motion.div>

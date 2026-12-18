@@ -9,6 +9,7 @@ import { detectMediaKind, mediaLabel } from "@/lib/strapi/media";
 import { BuyButton } from "@/components/marketplace/BuyButton";
 import { PriceTag } from "@/components/marketplace/PriceTag";
 import { CategoryBadge } from "@/components/products/product-card";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
 
 function fileTypeLabel(file: any): string {
   const ext = (file?.ext || "").replace(".", "").toUpperCase();
@@ -17,7 +18,8 @@ function fileTypeLabel(file: any): string {
   return ext || "File";
 }
 
-export const SingleProduct = ({ product }: { product: Product }) => {
+export const SingleProduct = ({ product, locale }: { product: Product; locale: string }) => {
+  const copy = getPublicUiCopy(locale).marketing;
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -64,6 +66,9 @@ export const SingleProduct = ({ product }: { product: Product }) => {
           <div className="relative group rounded-2xl overflow-hidden border border-border bg-white">
             <div
               ref={scrollRef}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label={copy.productGallery}
               className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth w-full no-scrollbar"
               onScroll={(e) => {
                 const scrollLeft = e.currentTarget.scrollLeft;
@@ -73,7 +78,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
             >
               {images.map((image, index) => {
                 const kind = detectMediaKind(image);
-                const alt = image?.alternativeText || `${product.name} media ${index + 1}`;
+                const alt = image?.alternativeText || `${product.name} ${copy.mediaSlide} ${index + 1}`;
 
                 return (
                   <div key={"slide-" + index} className="w-full flex-shrink-0 snap-center flex justify-center items-center bg-white">
@@ -104,7 +109,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
                     ) : (
                       <div className="flex min-h-[300px] w-full flex-col items-center justify-center gap-2 text-neutral-300">
                         <IconPhoto size={48} aria-hidden="true" />
-                        <span className="font-secondary text-sm">No preview available</span>
+                        <span className="font-secondary text-sm">{copy.noPreview}</span>
                       </div>
                     )}
                   </div>
@@ -113,7 +118,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
               {images.length === 0 && (
                 <div className="w-full flex-shrink-0 snap-center flex flex-col items-center justify-center gap-2 bg-white min-h-[300px] text-neutral-300">
                   <IconShoppingCart size={40} aria-hidden="true" />
-                  <span className="font-secondary text-sm">No image available</span>
+                  <span className="font-secondary text-sm">{copy.noImage}</span>
                 </div>
               )}
             </div>
@@ -121,26 +126,28 @@ export const SingleProduct = ({ product }: { product: Product }) => {
             {hasMultipleImages && (
               <>
                 <button
+                  type="button"
                   onClick={() => scroll('left')}
                   className={cn(
                     "absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0",
                     activeIndex === 0 && "hidden"
                   )}
                   disabled={activeIndex === 0}
-                  aria-label="Previous image"
+                  aria-label={copy.previousImage}
                 >
-                  <IconChevronLeft className="w-6 h-6" />
+                  <IconChevronLeft className="w-6 h-6" aria-hidden="true" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => scroll('right')}
                   className={cn(
                     "absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-sm transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0",
                     activeIndex === images.length - 1 && "hidden"
                   )}
                   disabled={activeIndex === images.length - 1}
-                  aria-label="Next image"
+                  aria-label={copy.nextImage}
                 >
-                  <IconChevronRight className="w-6 h-6" />
+                  <IconChevronRight className="w-6 h-6" aria-hidden="true" />
                 </button>
               </>
             )}
@@ -153,6 +160,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
 
                 return (
                   <button
+                    type="button"
                     onClick={() => scrollToImage(index)}
                     key={"product-image" + index}
                     className={cn(
@@ -161,7 +169,8 @@ export const SingleProduct = ({ product }: { product: Product }) => {
                         ? "border-2 border-brand"
                         : "border-2 border-transparent"
                     )}
-                    aria-label={`View ${mediaLabel(image)} ${index + 1}`}
+                    aria-label={`${mediaLabel(image)} ${index + 1}`}
+                    aria-current={activeIndex === index ? "true" : undefined}
                   >
                     {kind === "image" && image?.url ? (
                       <span
@@ -213,12 +222,12 @@ export const SingleProduct = ({ product }: { product: Product }) => {
           <div className="mt-6 rounded-2xl border border-border bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between gap-4">
               <span className="font-secondary text-sm text-neutral-500">
-                {hasFile ? "Digital Product" : "Currently unavailable"}
+                {hasFile ? copy.digitalProduct : copy.unavailable}
               </span>
               {hasFile ? (
                 <PriceTag price={product.price} className="text-2xl font-bold text-brand" />
               ) : (
-                <span className="text-sm font-semibold text-neutral-400">Unavailable</span>
+                <span className="text-sm font-semibold text-neutral-400">{copy.unavailable}</span>
               )}
             </div>
 
@@ -235,7 +244,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
                   {fileTypeLabel(product.file)}
                 </span>
                 <span className="font-secondary text-xs text-neutral-500">
-                  {isFree ? "Available instantly after claiming" : "Access after purchase"}
+                  {isFree ? copy.availableInstantly : copy.accessAfterPurchase}
                 </span>
               </div>
             )}
@@ -243,7 +252,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
 
           {perks.length > 0 && (
             <div className="mt-8">
-              <h2 className="font-primary text-base font-semibold text-primary">What&apos;s included</h2>
+              <h2 className="font-primary text-base font-semibold text-primary">{copy.whatsIncluded}</h2>
               <ul className="mt-4 space-y-3">
                 {perks.map((perk, index) => {
                   const text = typeof perk === 'string' ? perk : perk?.text;
@@ -251,7 +260,7 @@ export const SingleProduct = ({ product }: { product: Product }) => {
                   return (
                     <li key={index} className="flex items-start gap-2">
                       <span className="mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full bg-brand">
-                        <IconCheck className="h-3 w-3 text-white" strokeWidth={4} />
+                        <IconCheck className="h-3 w-3 text-white" strokeWidth={4} aria-hidden="true" />
                       </span>
                       <span className="font-secondary text-sm font-medium text-primary">{text}</span>
                     </li>

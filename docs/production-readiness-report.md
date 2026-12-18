@@ -31,8 +31,10 @@ Nothing in this report was deleted or reset during the readiness phase.
 
 ### Security and authorization
 
-- Registration roles are server-defaulted to `patient`; administrator and
-  clinician provisioning remains server-side.
+- Public registration accepts only `patient` or `clinician`; an omitted role
+  defaults to `patient`, raw role input is disabled on the user field, and
+  invalid or administrative roles are rejected. Clinician approval and
+  administrator provisioning remain server-side.
 - Clinician consultation detail, status changes, clinical notes, completion,
   patient lookup, history, and communication links require assignment.
 - Patient order, payment, consultation, notification, and download operations
@@ -167,3 +169,31 @@ must be met before baseline reconciliation are defined in
 7. Deploy the Dockerized Strapi backend and verify health, CMS access, PostgreSQL, CORS, and private downloads.
 8. Deploy the Vercel frontend and verify authentication, ownership, TEST checkout, webhook retries, email, and CMS content.
 9. Monitor the first TEST transactions and backup verification before requesting a separate LIVE-key approval.
+
+## Public Redesign Final Validation (Phase 6)
+
+The six-phase public website redesign is complete in the repository. Final
+validation results:
+
+- PASS: `npm test` — 218/218 tests, including Phase 1–6 regression suites.
+- PASS: `npm run typecheck`.
+- PASS: `npm run lint` — no warnings or errors.
+- PASS: `npm run build` — optimized production build completed. Strapi was not
+  running locally, so sitemap generation logged expected connection errors and
+  produced only static fallback entries during the build.
+- PASS: public locale, canonical, hreflang, sitemap, CMS robots, FAQ structured
+  data, localized 404, and English-only legal-page switch handling are covered
+  by tests.
+
+Final cleanup in this phase:
+
+- Localized the account-shell legal links and removed the remaining legacy cyan
+  palette from public/auth surfaces.
+- Fixed React hook dependency and ref-cleanup warnings.
+- Added accessible remove controls and `next/image` previews to the uploader.
+- Documented the intentional email-template `<head>` exception.
+
+These changes do not alter the remaining operator blockers above: database
+ledger reconciliation, verified backups, R2 provisioning/migration, production
+secrets/origins, disposable integration testing, demo-data cleanup, and the
+dependency audit all remain outstanding.

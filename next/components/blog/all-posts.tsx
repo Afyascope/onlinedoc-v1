@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
 import FuzzySearch from "fuzzy-search";
 import { IconSearch } from "@tabler/icons-react";
 import { Article } from "@/types/types";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
 import { ArticleCard } from "./article-card";
 
 export function AllPosts({
@@ -14,67 +14,55 @@ export function AllPosts({
   locale: string;
 }) {
   const [search, setSearch] = useState("");
+  const copy = getPublicUiCopy(locale).marketing;
 
-  const searcher = new FuzzySearch(articles, ["title"], {
-    caseSensitive: false,
-  });
-
-  const [results, setResults] = useState(articles);
-  useEffect(() => {
-    setResults(searcher.search(search));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  const searcher = useMemo(
+    () => new FuzzySearch(articles, ["title"], { caseSensitive: false }),
+    [articles],
+  );
+  const results = useMemo(
+    () => (search.trim() ? searcher.search(search) : articles),
+    [articles, search, searcher],
+  );
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="relative z-20 w-full py-20"
-    >
-      <div className="flex sm:flex-row flex-col justify-between gap-6 items-end sm:items-center mb-10 border-b border-border pb-8">
+    <section aria-label={copy.allPosts} className="w-full py-16 md:py-20">
+      <div className="mb-10 flex flex-col items-stretch justify-between gap-6 border-b border-border pb-8 sm:flex-row sm:items-end">
         <div>
-          <h2 className="text-3xl font-bold font-primary text-primary">
-            All Posts
-          </h2>
-          <p className="mt-2 font-secondary text-neutral-600">
-            Clinical knowledge and health education from the OnlineDoc team.
-          </p>
+          <h2 className="font-primary text-3xl font-bold text-primary">{copy.allPosts}</h2>
+          <p className="mt-2 font-secondary text-neutral-600">{copy.allPostsDescription}</p>
         </div>
 
         <div className="relative w-full sm:w-80">
+          <label htmlFor="all-posts-search" className="sr-only">
+            {copy.searchArticlesLabel}
+          </label>
           <input
-            type="text"
+            id="all-posts-search"
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search articles..."
-            aria-label="Search articles"
-            className="w-full pl-4 pr-10 py-3 text-sm rounded-xl bg-white border border-border text-primary placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand transition-all"
+            placeholder={copy.searchArticlesPlaceholder}
+            aria-label={copy.searchArticlesLabel}
+            className="w-full rounded-xl border border-border bg-white py-3 pl-4 pr-10 text-sm text-primary placeholder:text-neutral-400 transition-all focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
           />
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none">
-            <IconSearch className="w-4 h-4" />
+          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500">
+            <IconSearch className="h-4 w-4" aria-hidden="true" />
           </div>
         </div>
       </div>
 
       {results.length === 0 ? (
-        <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-border">
-          <p className="font-secondary text-neutral-600">
-            No articles found matching &quot;{search}&quot;
-          </p>
+        <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
+          <p className="font-secondary text-neutral-600">{copy.noArticlesFound}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
           {results.map((article) => (
-            <ArticleCard
-              key={article.slug}
-              article={article}
-              locale={locale}
-            />
+            <ArticleCard key={article.slug} article={article} locale={locale} />
           ))}
         </div>
       )}
-    </motion.section>
+    </section>
   );
 }

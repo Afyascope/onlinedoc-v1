@@ -136,8 +136,8 @@ These variables become the single source of truth for styling throughout the pla
 |--------|--------|-------------------------------|
 | Primary | #0F2A43 | Headers, navigation, titles |
 | Primary Hover | #133453 | Hover states |
-| Brand | #2CB1BC | Primary buttons, links |
-| Brand Hover | #13919B | Hover states |
+| Brand | #0F766E | Primary buttons, links |
+| Brand Hover | #0B5F59 | Hover states |
 | Accent | #E33935 | Errors and urgent indicators |
 
 ---
@@ -151,7 +151,7 @@ These variables become the single source of truth for styling throughout the pla
 | Border | #E2E8F0 | Borders |
 | Text Primary | #111827 | Primary text |
 | Text Secondary | #64748B | Secondary text |
-| Info Background | #E0FCFF | Information panels |
+| Info Background | #E6F4F1 | Information panels |
 
 ---
 
@@ -194,11 +194,11 @@ Used for
 
 ## Font Family
 
-Primary
+Headings: Montserrat
 
-Geist Sans
+Body: Inter
 
-Fallback
+Fallbacks
 
 - system-ui
 - Segoe UI

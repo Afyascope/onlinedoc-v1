@@ -71,7 +71,7 @@ export default function VerifyEmailPage() {
 
           {status === "success" && (
             <>
-              <div className="h-12 w-12 rounded-full bg-[#E0FCFF] border border-brand flex items-center justify-center mx-auto mb-4">
+              <div className="h-12 w-12 rounded-full bg-info-bg border border-brand flex items-center justify-center mx-auto mb-4">
                 <svg className="h-6 w-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>

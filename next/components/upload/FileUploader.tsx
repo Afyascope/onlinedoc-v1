@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { IconUpload, IconX } from "@tabler/icons-react";
 
@@ -66,7 +67,7 @@ export function FileUploader({ onFilesChange, existing = [], accept = ".jpg,.jpe
           {files.map((f, i) => (
             <div key={i} className="relative group rounded-xl border border-border p-2 bg-white">
               {f.fileType.startsWith("image/") ? (
-                <img src={f.fileUrl} alt={f.fileName} className="w-full h-20 object-cover rounded-lg" />
+                <Image src={f.fileUrl} alt={f.fileName} width={320} height={80} unoptimized className="h-20 w-full rounded-lg object-cover" />
               ) : (
                 <div className="w-full h-20 flex items-center justify-center rounded-lg bg-neutral-50 text-neutral-400 text-xs font-medium">
                   PDF
@@ -75,9 +76,10 @@ export function FileUploader({ onFilesChange, existing = [], accept = ".jpg,.jpe
               <button
                 type="button"
                 onClick={() => removeFile(i)}
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label={`Remove ${f.fileName}`}
+                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
-                <IconX size={12} />
+                <IconX size={12} aria-hidden="true" />
               </button>
               <p className="text-[10px] text-neutral-500 truncate mt-1">{f.fileName}</p>
             </div>
@@ -91,7 +93,7 @@ export function FileUploader({ onFilesChange, existing = [], accept = ".jpg,.jpe
           "hover:border-brand/50 hover:bg-brand/5",
           uploading && "opacity-50 pointer-events-none"
         )}>
-          <IconUpload size={24} className="text-neutral-400 mb-2" />
+          <IconUpload size={24} aria-hidden="true" className="mb-2 text-neutral-400" />
           <p className="text-sm text-neutral-500 font-secondary">
             {uploading ? "Uploading..." : "Drop files or click to upload"}
           </p>

@@ -3,6 +3,7 @@ import { Container } from "../container";
 import { Button } from "../elements/button";
 import { Link } from "next-view-transitions";
 import { strapiImage } from "@/lib/strapi/strapiImage";
+import { localizedPath } from "@/lib/locale-path.mjs";
 
 interface HeroCTA {
   id?: number;
@@ -100,8 +101,8 @@ export const Hero = ({
                 {homepageCtas.map((cta, index) => (
                   <Button
                     key={cta.id ?? cta.text}
-                    as={Link}
-                    href={cta.URL.startsWith("/") ? `/${locale}${cta.URL}` : cta.URL}
+                    as={/^https?:\/\//i.test(cta.URL.trim()) ? "a" : Link}
+                    href={localizedPath(locale, cta.URL)}
                     target={cta.target || undefined}
                     rel={cta.target === "_blank" ? "noopener noreferrer" : undefined}
                     variant={index === 0 ? "primary" : "outline"}
@@ -118,55 +119,59 @@ export const Hero = ({
     );
   }
 
+  const imageSrc = getSafeImageSrc(backgroundImage?.url);
+  const safeCtas = (CTAs || [])
+    .filter((cta) => typeof cta?.text === "string" && cta.text.trim() && typeof cta.URL === "string" && cta.URL.trim())
+    .slice(0, 2);
+
   return (
-    <section className="relative bg-neutral-50">
-      <Container className="grid grid-cols-1 items-center gap-12 pt-32 pb-16 lg:grid-cols-2 lg:gap-16 lg:pt-40 lg:pb-24">
-        <div className="max-w-xl">
-          <h1 className="font-primary text-left text-4xl font-bold leading-tight tracking-tight text-primary md:text-5xl lg:text-6xl">
-            {heading}
-          </h1>
-          <p className="mt-6 text-base leading-relaxed text-neutral-700 md:text-lg">
-            {sub_heading}
-          </p>
-          <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
-            {CTAs?.map((cta) => (
-              <Button
-                key={cta.id ?? cta.text}
-                as={Link}
-                href={cta.URL.startsWith("/") ? `/${locale}${cta.URL}` : cta.URL}
-                target={cta.target || undefined}
-                variant={cta.variant || "primary"}
-              >
-                {cta.text}
-              </Button>
-            ))}
-          </div>
+    <section className="relative overflow-hidden bg-white">
+      <Container className="grid grid-cols-1 items-center gap-10 pt-32 pb-16 md:pt-40 md:pb-24 lg:grid-cols-2 lg:gap-16">
+        <div className="max-w-2xl">
+          {eyebrow ? (
+            <p className="mb-4 font-secondary text-xs font-semibold uppercase tracking-[0.16em] text-brand sm:text-sm">
+              {eyebrow}
+            </p>
+          ) : null}
+          {heading ? (
+            <h1 className="font-primary text-left text-4xl font-bold leading-tight tracking-tight text-primary md:text-5xl lg:text-6xl">
+              {heading}
+            </h1>
+          ) : null}
+          {sub_heading ? (
+            <p className="mt-6 max-w-xl font-secondary text-base leading-relaxed text-neutral-600 md:text-lg">
+              {sub_heading}
+            </p>
+          ) : null}
+          {safeCtas.length > 0 ? (
+            <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
+              {safeCtas.map((cta, index) => (
+                <Button
+                  key={cta.id ?? cta.text}
+                  as={/^https?:\/\//i.test(cta.URL.trim()) ? "a" : Link}
+                  href={localizedPath(locale, cta.URL)}
+                  target={cta.target || undefined}
+                  rel={cta.target === "_blank" ? "noopener noreferrer" : undefined}
+                  variant={cta.variant || (index === 0 ? "primary" : "outline")}
+                >
+                  {cta.text}
+                </Button>
+              ))}
+            </div>
+          ) : null}
         </div>
-        <div aria-hidden="true" className="relative mx-auto w-full max-w-md lg:mx-0 lg:ml-auto">
-          <div className="rounded-3xl border border-border bg-white p-6 shadow-derek md:p-8">
-            <div className="flex items-center gap-3 border-b border-border pb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E0FCFF] font-primary font-bold text-brand">Dr</div>
-              <div>
-                <p className="text-sm font-bold text-primary">Dr. Amara Okoye</p>
-                <p className="text-xs text-neutral-500">General practitioner</p>
-              </div>
-            </div>
-            <div className="space-y-4 py-6">
-              <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm border border-border bg-neutral-50 px-4 py-3">
-                <p className="text-sm text-neutral-700">I&apos;ve had a sore throat and a fever for two days. Should I be worried?</p>
-              </div>
-              <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#E0FCFF] px-4 py-3">
-                <p className="text-sm text-neutral-800">Thanks for letting me know. Let me ask a few quick questions to guide you.</p>
-              </div>
-              <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#E0FCFF] px-4 py-3">
-                <p className="text-sm text-neutral-800">You can share everything right here — no clinic visit needed.</p>
-              </div>
-            </div>
-            <div className="flex items-center rounded-full border border-border bg-neutral-50 px-4 py-3">
-              <span className="text-sm text-neutral-400">Type your symptoms…</span>
-            </div>
+
+        {imageSrc ? (
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-border bg-neutral-100 shadow-sm">
+            <Image
+              src={imageSrc}
+              alt={backgroundImage?.alternativeText?.trim() || ""}
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
           </div>
-        </div>
+        ) : null}
       </Container>
     </section>
   );

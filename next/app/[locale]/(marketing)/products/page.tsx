@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 
-import { AmbientColor } from "@/components/decorations/ambient-color";
 import { Container } from "@/components/container";
 import { Featured } from "@/components/products/featured";
 import { ProductsHero } from "@/components/products/products-hero";
@@ -12,6 +11,7 @@ import { routeAlternates } from '@/lib/seo/alternates';
 import { MarketplaceCatalog } from "./catalog";
 import { ItemListSchema } from "@/components/seo/json-ld";
 import { absoluteUrl } from "@/lib/seo/alternates";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
 
 import ClientSlugHandler from '../ClientSlugHandler';
 
@@ -32,10 +32,9 @@ export async function generateMetadata({
   const metadata = generateMetadataObject(seo, {
     locale: params.locale,
     alternates: routeAlternates(locale => `/${locale}/products`, params.locale),
-    fallbackTitle: "Products",
+    fallbackTitle: getPublicUiCopy(params.locale).marketing.digitalMarketplace,
     fallbackDescription:
-      pageData?.sub_heading ||
-      "Explore digital health products and resources created by OnlineDoc clinicians.",
+      pageData?.sub_heading || getPublicUiCopy(params.locale).marketing.marketplaceDescription,
   });
   return metadata;
 }
@@ -46,6 +45,7 @@ export default async function Products({
   params: { locale: string };
 }) {
 
+  const copy = getPublicUiCopy(params.locale).marketing;
   const productPage = await fetchCached('product-page', {
     filters: {
       locale: params.locale,
@@ -75,11 +75,10 @@ export default async function Products({
       {itemList.length > 0 ? (
         <ItemListSchema name="OnlineDoc digital health products" items={itemList} />
       ) : null}
-      <AmbientColor />
-      <Container className="pt-28 md:pt-32 pb-20">
+      <Container className="pb-20 pt-28 md:pt-32">
         <ProductsHero
-          heading={productPage?.heading || "Digital health resources, products and tools for better care."}
-          subHeading={productPage?.sub_heading || "Discover digital health products and resources created by OnlineDoc clinicians to support better care."}
+          heading={productPage?.heading || copy.digitalMarketplace}
+          subHeading={productPage?.sub_heading || copy.marketplaceDescription}
           products={products}
           locale={params.locale}
         />

@@ -53,6 +53,30 @@ async function fetchLocaleCollection(
   }
 }
 
+async function fetchFaqLocales() {
+  const checks = await Promise.all(
+    i18n.locales.map(async locale => {
+      try {
+        const response = await fetchContentType("faqs", {
+          filters: { locale },
+          fields: ["locale"],
+          pagination: { limit: 1 },
+        });
+        const list = response?.data;
+        const rows = Array.isArray(list) ? list : list ? [list] : [];
+        return rows.length > 0 ? locale : null;
+      } catch (error) {
+        console.warn(
+          `sitemap: failed to check FAQs for locale "${locale}":`,
+          error instanceof Error ? error.message : "unknown error",
+        );
+        return null;
+      }
+    }),
+  );
+  return checks.filter((locale): locale is (typeof i18n.locales)[number] => locale !== null);
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteUrl();
   const entries = new Map<string, SitemapEntry>();
@@ -88,6 +112,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   addRoute(locale => `/${locale}/blog`, 0.8, "weekly");
   addRoute(locale => `/${locale}/products`, 0.8, "weekly");
   addRoute(locale => `/${locale}/health`, 0.8, "weekly");
+  addRoute(locale => `/${locale}/contact`, 0.5, "yearly");
+  // FAQ pages are noindexed for locales without published FAQs, so only list
+  // locales that actually have CMS-backed answers.
+  const faqLocales = await fetchFaqLocales();
+  if (faqLocales.length > 0) {
+    const faqAlternates = routeAlternates(
+      locale => `/${locale}/faq`,
+      i18n.defaultLocale,
+      faqLocales,
+    );
+    for (const locale of faqLocales) {
+      addEntry(
+        `${baseUrl}/${locale}/faq`,
+        faqAlternates.languages,
+        0.5,
+        "monthly",
+      );
+    }
+  }
   // Legal pages are English-only and canonicalized to /en, so they are listed
   // once with no hreflang alternates.
   addEntry(`${baseUrl}/en/privacy-policy`, {}, 0.4, "yearly");
@@ -157,12 +200,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const products = await fetchContentType("products", {
       fields: "slug,name,updatedAt",
+      populate: { seo: { fields: ["metaRobots"] } },
     });
     const list = products?.data;
     const productList = Array.isArray(list) ? list : list ? [list] : [];
     for (const product of productList) {
       const slug = product?.slug;
       if (!slug || isPlaceholder(product)) continue;
+      if (isNoindex(product)) continue;
       addEntry(
         `${baseUrl}/${i18n.defaultLocale}/products/${slug}`,
         {},

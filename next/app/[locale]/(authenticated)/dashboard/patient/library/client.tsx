@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { listDownloads } from "@/lib/actions/downloads";
 import { verifyProductPayment } from "@/lib/actions/orders";
 import { DownloadButton } from "@/components/marketplace/DownloadButton";
@@ -49,6 +50,7 @@ const statusConfig: Record<VerifyStatus, { icon: React.ReactNode; title: string;
 };
 
 export function LibraryClient({ verifyRef }: { verifyRef?: string }) {
+  const pathname = usePathname();
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [verifyStatus, setVerifyStatus] = useState<VerifyStatus | null>(null);
@@ -92,7 +94,7 @@ export function LibraryClient({ verifyRef }: { verifyRef?: string }) {
       )}
 
       {items.length === 0 ? (
-        <EmptyLibrary />
+        <EmptyLibrary pathname={pathname} />
       ) : (
         items.map((item) => (
           <div key={item.downloadId} className="bg-white border border-border rounded-xl p-4 flex items-center gap-4">
@@ -106,7 +108,7 @@ export function LibraryClient({ verifyRef }: { verifyRef?: string }) {
               </p>
             </div>
             <a
-              href={`/products/${item.productSlug}`}
+              href={`/${pathname.split("/")[1] || "en"}/products/${item.productSlug}`}
               className="text-xs text-brand hover:text-brand-hover font-medium"
             >
               View Product

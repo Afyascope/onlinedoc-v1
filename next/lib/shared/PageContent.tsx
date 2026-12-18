@@ -1,8 +1,9 @@
 import { AmbientColor } from '@/components/decorations/ambient-color';
 import DynamicZoneManager from '@/components/dynamic-zone/manager'
+import { sanitizeProductDynamicZone } from '@/lib/strapi/sanitizeProduct';
 
 export default function PageContent({ pageData, isHomepage = false }: { pageData: any; isHomepage?: boolean }) {
-  const dynamicZone = pageData?.dynamic_zone;
+  const dynamicZone = sanitizeProductDynamicZone(pageData?.dynamic_zone);
   return (
     <main className="relative overflow-hidden w-full">
       <AmbientColor />

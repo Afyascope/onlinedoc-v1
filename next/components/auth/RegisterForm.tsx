@@ -69,7 +69,7 @@ export function RegisterForm() {
       <div className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
         <Container className="max-w-md w-full">
           <div className="bg-white border border-border rounded-2xl p-8 shadow-sm text-center">
-            <div className="h-12 w-12 rounded-full bg-[#E0FCFF] border border-brand flex items-center justify-center mx-auto mb-4">
+            <div className="h-12 w-12 rounded-full bg-info-bg border border-brand flex items-center justify-center mx-auto mb-4">
               <svg className="h-6 w-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
@@ -183,7 +183,7 @@ export function RegisterForm() {
                   onClick={() => setRole("patient")}
                   className={`p-3 rounded-xl border text-sm font-medium transition-all ${
                     role === "patient"
-                      ? "border-brand bg-[#E0FCFF] text-primary"
+                      ? "border-brand bg-info-bg text-primary"
                       : "border-border bg-white text-neutral-600 hover:border-neutral-300"
                   }`}
                 >
@@ -194,7 +194,7 @@ export function RegisterForm() {
                   onClick={() => setRole("clinician")}
                   className={`p-3 rounded-xl border text-sm font-medium transition-all ${
                     role === "clinician"
-                      ? "border-brand bg-[#E0FCFF] text-primary"
+                      ? "border-brand bg-info-bg text-primary"
                       : "border-border bg-white text-neutral-600 hover:border-neutral-300"
                   }`}
                 >

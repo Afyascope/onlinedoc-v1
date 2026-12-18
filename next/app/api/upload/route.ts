@@ -4,6 +4,7 @@ import path from "path";
 import crypto from "crypto";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { MAX_UPLOAD_BYTES, extensionForMime } from "@/lib/upload/safe-file";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -19,16 +20,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf"];
-    if (!allowedTypes.includes(file.type)) {
+    const ext = extensionForMime(file.type);
+    if (!ext) {
       return NextResponse.json({ error: "Invalid file type" }, { status: 400 });
     }
 
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > MAX_UPLOAD_BYTES) {
       return NextResponse.json({ error: "File too large (max 10MB)" }, { status: 400 });
     }
 
-    const ext = file.name.split(".").pop() || "bin";
     const fileName = `${crypto.randomUUID()}.${ext}`;
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     const filePath = path.join(uploadDir, fileName);
@@ -44,7 +44,8 @@ export async function POST(request: Request) {
       fileType: file.type,
       fileSize: file.size,
     });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || "Upload failed" }, { status: 500 });
+  } catch (error) {
+    console.error("Upload failed:", error);
+    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
 }

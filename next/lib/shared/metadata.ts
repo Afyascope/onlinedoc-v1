@@ -1,6 +1,7 @@
 import { strapiImage } from '../strapi/strapiImage';
 import { isPublicLocale } from '@/i18n.config';
 import { OPEN_GRAPH_LOCALE, type Alternates } from '../seo/alternates';
+import type { Metadata } from 'next';
 
 const siteName = "OnlineDoc Healthcare";
 const defaultDescription =
@@ -15,6 +16,64 @@ const defaultOpenGraphImages = [
     alt: `${siteName} — online consultations, health library, and digital health products`,
   },
 ];
+
+type RobotsDirectives = {
+  index?: boolean;
+  follow?: boolean;
+  noarchive?: boolean;
+  nosnippet?: boolean;
+  noimageindex?: boolean;
+  nocache?: boolean;
+};
+
+/**
+ * Convert the CMS robots string (for example "noindex, follow") into Next.js
+ * metadata directives. Unknown tokens are ignored so a typo in the CMS cannot
+ * unintentionally make a page indexable or non-indexable.
+ */
+export function parseMetaRobots(value: unknown): Metadata['robots'] | undefined {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+
+  const robots: RobotsDirectives = {};
+  for (const token of value.toLowerCase().split(/[,\s]+/).filter(Boolean)) {
+    switch (token) {
+      case 'all':
+        robots.index = true;
+        robots.follow = true;
+        break;
+      case 'none':
+        robots.index = false;
+        robots.follow = false;
+        break;
+      case 'index':
+        robots.index = true;
+        break;
+      case 'noindex':
+        robots.index = false;
+        break;
+      case 'follow':
+        robots.follow = true;
+        break;
+      case 'nofollow':
+        robots.follow = false;
+        break;
+      case 'noarchive':
+        robots.noarchive = true;
+        break;
+      case 'nosnippet':
+        robots.nosnippet = true;
+        break;
+      case 'noimageindex':
+        robots.noimageindex = true;
+        break;
+      case 'nocache':
+        robots.nocache = true;
+        break;
+    }
+  }
+
+  return Object.keys(robots).length > 0 ? robots : undefined;
+}
 
 export function generateMetadataObject(
   seo: any,
@@ -40,6 +99,7 @@ export function generateMetadataObject(
   // the root template does not append "| OnlineDoc Healthcare" a second time.
   const titleValue = title && /OnlineDoc/i.test(title) ? { absolute: title } : title;
   const description = seo?.metaDescription || seo?.ogDescription || options?.fallbackDescription || defaultDescription;
+  const robots = parseMetaRobots(seo?.metaRobots);
 
   const images = seo?.metaImage
     ? [{
@@ -59,6 +119,7 @@ export function generateMetadataObject(
   return {
     ...(titleValue ? { title: titleValue } : {}),
     description,
+    ...(robots ? { robots } : {}),
     openGraph: {
       title: seo?.ogTitle || title || undefined,
       description,

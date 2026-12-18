@@ -4,6 +4,7 @@ import { Button } from "@/components/elements/button";
 import { PriceTag } from "@/components/marketplace/PriceTag";
 import { ProductMedia } from "@/components/products/product-media";
 import type { ProductCardProduct } from "@/components/products/product-card";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
 
 interface ProductsHeroProps {
   heading: string;
@@ -13,6 +14,7 @@ interface ProductsHeroProps {
 }
 
 export function ProductsHero({ heading, subHeading, products, locale }: ProductsHeroProps) {
+  const copy = getPublicUiCopy(locale).marketing;
   const list = products ?? [];
   const showcase = list.find((p) => p.featured) ?? list[0] ?? null;
 
@@ -34,11 +36,11 @@ export function ProductsHero({ heading, subHeading, products, locale }: Products
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
           <Button as="a" href="#marketplace" variant="primary" className="gap-2">
-            Explore Products
+            {copy.exploreProducts}
             <IconArrowRight size={16} aria-hidden="true" />
           </Button>
           <Button as="a" href="#featured" variant="outline">
-            Learn More
+            {copy.learnMore}
           </Button>
         </div>
       </div>
@@ -55,12 +57,13 @@ function HeroShowcase({
   product: ProductCardProduct | null;
   locale: string;
 }) {
+  const copy = getPublicUiCopy(locale).marketing;
   if (!product) {
     return (
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-border bg-white">
         <div className="text-center text-neutral-400">
           <IconShoppingCart size={48} className="mx-auto" aria-hidden="true" />
-          <p className="mt-3 font-secondary text-sm">Digital health products coming soon</p>
+          <p className="mt-3 font-secondary text-sm">{copy.productsComingSoon}</p>
         </div>
       </div>
     );
@@ -89,14 +92,14 @@ function HeroShowcase({
 
       <div className="flex items-center justify-between gap-4 p-5">
         <div className="min-w-0">
-          <p className="font-secondary text-xs text-neutral-500">Featured product</p>
+          <p className="font-secondary text-xs text-neutral-500">{copy.featuredProduct}</p>
           <h3 className="mt-1 truncate font-primary text-base font-bold text-primary">{product.name}</h3>
         </div>
         <PriceTag price={product.price ?? 0} className="whitespace-nowrap text-lg font-bold text-brand" />
       </div>
 
       {href && (
-        <Link href={href} className="absolute inset-0 z-10" aria-label={`View ${product.name}`} />
+        <Link href={href} className="absolute inset-0 z-10" aria-label={`${copy.viewProduct} ${product.name}`} />
       )}
     </div>
   );

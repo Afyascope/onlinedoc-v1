@@ -1,10 +1,10 @@
-# AfyaScope Digital Platform
+# OnlineDoc Healthcare Platform
 
-![AfyaScope Banner](public/uploads/logo.png)
+![OnlineDoc Banner](public/uploads/logo.png)
 
-> **Bridging the Gap Between Medicine and Code.**
+> **Trusted health information and care, designed for everyone.**
 >
-> The official digital agency platform for AfyaScope, built to demonstrate high-performance web development tailored for the African healthcare sector.
+> The official patient-facing healthcare platform for OnlineDoc, built for accessible health information, consultations, and clinical services across Africa.
 
 [![Next.js](https://img.shields.io/badge/Next.js-14-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
@@ -13,7 +13,7 @@
 
 ## 🏥 About The Project
 
-AfyaScope is a clinician-led digital health agency. This repository contains the source for a high-performance Next.js frontend designed to showcase digital health services, portfolio work, and clinical insights.
+OnlineDoc is a clinician-led digital health platform. This repository contains the Next.js frontend for health information, clinical services, consultations, and secure patient tools.
 
 This project prioritizes Clinical UX, high-contrast accessibility, bilingual support (English/Swahili), and a Strapi-powered headless CMS for content management.
 
@@ -117,16 +117,17 @@ The frontend expects the following single and collection types in Strapi:
 
 - Global (single type): navbar, footer, favicon, default SEO
 - Pages (collection): title, slug, content (dynamic zone), seo (component). Localization enabled.
-- Projects, Team, etc. (collection types used for portfolio and team sections)
+- Services, FAQs, and Team (collection types for clinical services, patient education, and care teams)
 
 ## 🎨 Theming & Design system
 
-Primary brand tokens used in the Tailwind config:
+Canonical design tokens used in the Tailwind config and `next/app/globals.css`:
 
-- AfyaScope Navy (Base): `#001f3f` — main backgrounds, footer
-- Cyan (Accent): `#00c2cb` — buttons, hovers, beam effects
-- Clinical White: `#F0F3FA` — primary text and icons
-- Slate: `#64748b` — subheadings, borders
+- Primary Navy: `#0F2A43` — headings, navigation, footer
+- Brand Teal: `#0F766E` — primary buttons, links, focus indicators
+- Accent Red: `#E33935` — urgent indicators and validation errors
+- Background: `#F8FAFC` · Surface: `#FFFFFF` · Border: `#E2E8F0`
+- Typography: **Montserrat** for headings and **Inter** for body copy
 
 ---
 
@@ -147,13 +148,8 @@ Please follow the repo's code style and add tests where appropriate.
 
 ## 📞 Contact
 
-Eric Musanyi — Lead Clinician & Developer
+OnlineDoc Support
 
 - Website: https://www.afyascope.co.ke
 - Twitter: @afyascope
 - Email: hello@afyascope.co.ke
-
-If you'd like, I can also:
-
-- Add a short troubleshooting/development section (how to run Strapi + seed data).
-- Add badges that show build/test status for CI if you have a CI provider configured
