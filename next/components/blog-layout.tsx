@@ -1,12 +1,13 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import { Container } from "./container";
 import { Link } from "next-view-transitions";
-import { format } from "date-fns";
 import DynamicZoneManager from "./dynamic-zone/manager";
 import { ArticleMedia } from "./blog/article-media";
 import { CategoryBadge } from "./blog/article-card";
 import { Breadcrumbs, type Crumb } from "./seo/breadcrumbs";
 import { Article } from "@/types/types";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
+import { formatLongDate } from "@/lib/i18n/format";
 
 export async function BlogLayout({
   article,
@@ -19,6 +20,11 @@ export async function BlogLayout({
   breadcrumbs?: Crumb[];
   children: React.ReactNode;
 }) {
+  const copy = getPublicUiCopy(locale).marketing;
+  const publishedDate = formatLongDate(article.publishedAt, locale);
+  const updatedDate = article.updatedAt && article.updatedAt !== article.publishedAt
+    ? formatLongDate(article.updatedAt, locale)
+    : "";
 
   return (
     <main>
@@ -32,8 +38,8 @@ export async function BlogLayout({
           href={`/${locale}/blog`}
           className="group flex space-x-2 items-center text-neutral-600 hover:text-brand transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
         >
-          <IconArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span className="text-sm font-medium">Back to Articles</span>
+          <IconArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
+          <span className="text-sm font-medium">{copy.backToArticles}</span>
         </Link>
       </div>
 
@@ -76,35 +82,33 @@ export async function BlogLayout({
             {/* Footer / Meta Data */}
             <div className="mt-12 border-t border-border pt-8">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-600">
-                <time dateTime={article.publishedAt}>
-                  {locale === "sw" ? "Imechapishwa" : "Published"}{" "}
-                  {format(new Date(article.publishedAt), "MMMM dd, yyyy")}
-                </time>
-                {article.updatedAt && article.updatedAt !== article.publishedAt ? (
+                {publishedDate ? (
+                  <time dateTime={article.publishedAt}>
+                    {copy.published} <span className="sr-only">: </span>{publishedDate}
+                  </time>
+                ) : null}
+                {updatedDate ? (
                   <time dateTime={article.updatedAt}>
-                    {locale === "sw" ? "Imesasishwa" : "Last updated"}{" "}
-                    {format(new Date(article.updatedAt), "MMMM dd, yyyy")}
+                    {copy.lastUpdated} <span className="sr-only">: </span>{updatedDate}
                   </time>
                 ) : null}
               </div>
               <p className="mt-2 text-sm text-neutral-600">
-                {locale === "sw" ? "Imechapishwa na " : "Published by "}
+                {copy.publishedBy}{" "}
                 <Link
                   href={`/${locale}`}
                   className="font-medium text-brand hover:underline"
                 >
-                  OnlineDoc Healthcare
+                  {copy.editorialTeam}
                 </Link>
               </p>
               <p className="mt-3 text-xs leading-relaxed text-neutral-500">
-                {locale === "sw"
-                  ? "Taarifa hizi ni kwa elimu ya jumla na hazichukui nafasi ya ushauri wa mtaalamu wa afya."
-                  : "This information is for general education and does not replace advice from a qualified health professional."}{" "}
+                {copy.medicalDisclaimer}{" "}
                 <Link
                   href={`/${locale}/terms-of-service#medical-disclaimer`}
                   className="font-medium text-brand hover:underline"
                 >
-                  {locale === "sw" ? "Kanusho la matibabu" : "Medical disclaimer"}
+                  {copy.medicalDisclaimerLink}
                 </Link>
               </p>
             </div>

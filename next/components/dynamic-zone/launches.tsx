@@ -1,71 +1,72 @@
-"use client";
-import { motion, useMotionValueEvent } from "framer-motion";
-import React, { useRef, useState } from "react";
-import { FeatureIconContainer } from "./features/feature-icon-container";
-import { Heading } from "../elements/heading";
-import { Subheading } from "../elements/subheading";
-import { StickyScroll } from "@/components/ui/sticky-scroll";
-import {
-  IconRocket,
-} from "@tabler/icons-react";
-import { useScroll } from "framer-motion";
+import { Container } from "../container";
 
+type LaunchItem = {
+  id?: number | string;
+  mission_number?: string | number;
+  title?: string;
+  description?: string;
+};
 
-export const Launches = ({ heading, sub_heading, launches }: { heading: string; sub_heading: string; launches: any[] }) => {
-  const launchesWithDecoration = launches?.map(entry => ({
-    ...entry,
-    icon: <IconRocket className="h-8 w-8 text-secondary" />,
-    content: (
-      <p className="text-4xl md:text-7xl font-bold text-neutral-800">
-        {entry.mission_number}
-      </p>
-    ),
-  }));
+export const Launches = ({
+  heading,
+  sub_heading,
+  launches,
+}: {
+  heading?: string;
+  sub_heading?: string;
+  launches?: LaunchItem[] | null;
+}) => {
+  const items = (Array.isArray(launches) ? launches : []).filter(
+    (entry) => typeof entry?.title === "string" && entry.title.trim().length > 0,
+  );
 
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const backgrounds = ["var(--charcoal)", "var(--zinc-900)", "var(--charcoal)"];
+  if (!heading && !sub_heading && items.length === 0) return null;
 
-  const [gradient, setGradient] = useState(backgrounds[0]);
-
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const cardsBreakpoints = (launches ?? []).map((_, index) => index / launches.length);
-    const closestBreakpointIndex = cardsBreakpoints.reduce(
-      (acc, breakpoint, index) => {
-        const distance = Math.abs(latest - breakpoint);
-        if (distance < Math.abs(latest - cardsBreakpoints[acc])) {
-          return index;
-        }
-        return acc;
-      },
-      0
-    );
-    setGradient(backgrounds[closestBreakpointIndex % backgrounds.length]);
-  });
   return (
-    <motion.div
-      animate={{
-        background: gradient,
-      }}
-      transition={{
-        duration: 0.5,
-      }}
-      ref={ref}
-      className="w-full relative h-full py-20 md:py-40"
-    >
-      <div className="px-6">
-        <FeatureIconContainer className="flex justify-center items-center overflow-hidden">
-          <IconRocket className="h-6 w-6 text-primary" />
-        </FeatureIconContainer>
-        <Heading className="mt-4">{heading}</Heading>
-        <Subheading>
-          {sub_heading}
-        </Subheading>
-      </div>
-      <StickyScroll content={launchesWithDecoration} />
-    </motion.div>
+    <section aria-label={heading || undefined} className="bg-white py-16 md:py-24">
+      <Container>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+          {(heading || sub_heading) && (
+            <header className="max-w-xl">
+              {heading ? (
+                <h2 className="font-primary text-3xl font-bold leading-tight tracking-tight text-primary md:text-4xl">
+                  {heading}
+                </h2>
+              ) : null}
+              {sub_heading ? (
+                <p className="mt-4 font-secondary text-base leading-relaxed text-neutral-600 md:text-lg">
+                  {sub_heading}
+                </p>
+              ) : null}
+            </header>
+          )}
+
+          {items.length > 0 ? (
+            <ol className="divide-y divide-border rounded-2xl border border-border bg-surface">
+              {items.map((entry, index) => (
+                <li key={entry.id ?? entry.title} className="flex gap-5 p-6">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 font-primary text-sm font-semibold text-brand"
+                  >
+                    {entry.mission_number ?? String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-primary text-lg font-semibold leading-snug text-primary">
+                      {entry.title}
+                    </h3>
+                    {entry.description ? (
+                      <p className="mt-2 font-secondary text-base leading-relaxed text-neutral-600">
+                        {entry.description}
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </div>
+      </Container>
+    </section>
   );
 };

@@ -3,15 +3,15 @@ import React from "react";
 export const AmbientColor = () => {
   return (
     <div className="absolute top-0 left-0 w-screen h-screen z-40 pointer-events-none">
-      {/* Beam 1: The Main "Afyascope Cyan" Glow */}
+      {/* Beam 1: The Main "OnlineDoc teal" Glow */}
       <div
         style={{
           transform: "translateY(-350px) rotate(-45deg)",
           width: "560px",
           height: "1380px",
           background:
-            /* Hue 182 matches your Lightblack/Cyan brand color (#00C2CB) */
-            "radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(182, 50%, 50%, .08) 0, hsla(182, 100%, 55%, .05) 50%, hsla(182, 100%, 45%, 0) 80%)",
+            /* OnlineDoc brand color (#0F766E) */
+            "radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(174, 77%, 27%, .08) 0, hsla(174, 77%, 35%, .05) 50%, hsla(174, 77%, 27%, 0) 80%)",
         }}
         className="absolute top-0 left-0"
       />
@@ -30,7 +30,7 @@ export const AmbientColor = () => {
         className="absolute top-0 left-0"
       />
 
-      {/* Beam 3: Secondary Cyan Highlight */}
+      {/* Beam 3: Secondary Brand Highlight */}
       <div
         style={{
           position: "absolute",
@@ -43,7 +43,7 @@ export const AmbientColor = () => {
           height: "1380px",
           background:
             /* Matches Beam 1 to unify the lighting effect */
-            "radial-gradient(50% 50% at 50% 50%, hsla(182, 50%, 50%, .04) 0, hsla(182, 100%, 45%, .02) 80%, transparent 100%)",
+            "radial-gradient(50% 50% at 50% 50%, hsla(174, 77%, 27%, .04) 0, hsla(174, 77%, 27%, .02) 80%, transparent 100%)",
         }}
         className="absolute top-0 left-0"
       />

@@ -1,171 +1,174 @@
-"use client";
-
-import React from "react";
-import { motion } from "framer-motion";
+import { Link } from "next-view-transitions";
+import { IconCheck } from "@tabler/icons-react";
 import { Container } from "../container";
-import { FeatureIconContainer } from "./features/feature-icon-container";
-import { Heading } from "../elements/heading";
-import { Subheading } from "../elements/subheading";
-import { IconCheck, IconPlus, IconBriefcase } from "@tabler/icons-react";
-import { cn } from "@/lib/utils";
 import { Button } from "../elements/button";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
+import { localizedPath } from "@/lib/locale-path.mjs";
 
-type Perks = {
-  [key: string]: string;
-}
+type Perk = {
+  text?: string;
+};
 
-type CTA = {
-  [key: string]: string;
-}
+type PlanCTA = {
+  text?: string;
+  URL?: string;
+  target?: string | null;
+  variant?: "simple" | "outline" | "primary" | "muted";
+};
 
 type Plan = {
-  name: string;
-  price: number;
-  perks: Perks[];
-  additional_perks: Perks[];
-  description: string;
-  number: string;
+  id?: number | string;
+  name?: string;
+  price?: number;
+  sub_text?: string;
+  description?: string;
   featured?: boolean;
-  CTA?: CTA | undefined;
+  perks?: Perk[] | null;
+  additional_perks?: Perk[] | null;
+  CTA?: PlanCTA | null;
 };
 
-export const Pricing = ({ heading, sub_heading, plans }: { heading: string, sub_heading: string, plans: any[] }) => {
-  const onClick = (plan: Plan) => {
-    // Replace this with your actual booking link or WhatsApp logic
-    window.open("https://wa.me/254700000000", "_blank");
-  };
-  
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="py-20 relative z-20"
-    >
-      <Container>
-        <FeatureIconContainer className="flex justify-center items-center overflow-hidden bg-neutral-50">
-          {/* Changed Icon to Briefcase for 'Services' vibe */}
-          <IconBriefcase className="h-6 w-6 text-primary" />
-        </FeatureIconContainer>
-        
-        <Heading className="pt-4 text-primary">{heading}</Heading>
-        
-        <Subheading className="max-w-3xl mx-auto text-neutral-600">
-          {sub_heading}
-        </Subheading>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 max-w-7xl mx-auto gap-6 py-20 lg:items-start">
-          {plans?.map((plan) => (
-            <Card onClick={() => onClick(plan)} key={plan.name} plan={plan} />
-          ))}
-        </div>
-      </Container>
-    </motion.div>
-  );
-};
+const CONSULTATION_PATH = "/dashboard/patient/consultations/new";
 
-const Card = ({ plan, onClick }: { plan: Plan; onClick: () => void }) => {
-  return (
-    <div
-      className={cn(
-        "p-4 md:p-6 rounded-3xl bg-neutral-50 border border-border flex flex-col h-full shadow-sm hover:shadow-md transition-shadow",
-        plan.featured && "bg-white border-neutral-200 shadow-md hover:shadow-lg"
-      )}
-    >
-      <div className="flex-1">
-         {/* HEADER */}
-        <div className="flex justify-between items-center mb-6">
-          <p className={cn("font-bold text-xl font-primary", plan.featured ? "text-black" : "text-primary")}>
-            {plan.name}
-          </p>
-          {plan.featured && (
-            <div
-              className={cn(
-                "font-medium text-[10px] uppercase tracking-wider px-3 py-1 rounded-full relative bg-brand text-white"
-              )}
-            >
-              Recommended
-            </div>
-          )}
-        </div>
+function isExternalUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
 
-        {/* PRICE */}
-        <div className="mb-8 min-h-[80px]">
-          <p className="flex items-baseline gap-1.5 font-secondary text-neutral-600">
-            <span className="text-base font-medium">KSh</span>
-            <span className="text-[28px] font-semibold leading-none">
-              {plan.price.toLocaleString("en-KE")}
-            </span>
-          </p>
-        </div>
-
-        {/* BUTTON */}
-        <Button
-          variant="outline"
-          className={cn(
-            "w-full mb-8 font-primary font-bold tracking-wide",
-            plan.featured 
-              ? "bg-[#FF4D4D] text-white hover:bg-[#FF4D4D]/90 border-transparent" 
-              : "bg-white border-border text-primary hover:bg-neutral-50"
-          )}
-          onClick={onClick}
-        >
-          {plan?.CTA?.text || "Book Consultation"}
-        </Button>
-
-        <Divider featured={plan.featured} />
-
-        {/* PERKS LIST */}
-        <div className="mt-8 flex flex-col gap-4">
-          {plan.perks?.map((feature, idx) => (
-            <Step featured={plan.featured} key={idx}>
-              {feature.text}
-            </Step>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const Step = ({
-  children,
-  additional,
-  featured,
+export const Pricing = ({
+  heading,
+  sub_heading,
+  plans,
+  locale,
 }: {
-  children: React.ReactNode;
-  additional?: boolean;
-  featured?: boolean;
+  heading?: string;
+  sub_heading?: string;
+  plans?: Plan[] | null;
+  locale: string;
 }) => {
-  return (
-    <div className="flex items-start justify-start gap-3">
-      <div
-        className={cn(
-          "h-5 w-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5",
-          featured ? "bg-indigo-100" : "bg-neutral-100"
-        )}
-      >
-        <IconCheck className={cn("h-3 w-3 [stroke-width:3px]", featured ? "text-indigo-600" : "text-neutral-600")} />
-      </div>
-      <div
-        className={cn(
-          "font-medium text-sm font-secondary leading-snug",
-          featured ? "text-neutral-700" : "text-neutral-700"
-        )}
-      >
-        {children}
-      </div>
-    </div>
+  const copy = getPublicUiCopy(locale).marketing;
+  const safePlans = (Array.isArray(plans) ? plans : []).filter(
+    (plan) => typeof plan?.name === "string" && plan.name.trim().length > 0,
   );
-};
 
-const Divider = ({ featured }: { featured?: boolean }) => {
+  if (!heading && !sub_heading && safePlans.length === 0) return null;
+
   return (
-    <div className="relative w-full">
-      <div
-        className={cn("w-full h-px bg-neutral-100", featured && "bg-neutral-200")}
-      />
-    </div>
+    <section aria-label={heading || undefined} className="bg-white py-16 md:py-24">
+      <Container>
+        {(heading || sub_heading) && (
+          <header className="max-w-3xl">
+            {heading ? (
+              <h2 className="font-primary text-3xl font-bold leading-tight tracking-tight text-primary md:text-4xl">
+                {heading}
+              </h2>
+            ) : null}
+            {sub_heading ? (
+              <p className="mt-4 font-secondary text-base leading-relaxed text-neutral-600 md:text-lg">
+                {sub_heading}
+              </p>
+            ) : null}
+          </header>
+        )}
+
+        {safePlans.length > 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {safePlans.map((plan, index) => {
+              const perks = [...(plan.perks || []), ...(plan.additional_perks || [])].filter(
+                (perk) => typeof perk?.text === "string" && perk.text.trim().length > 0,
+              );
+              const rawCtaUrl =
+                typeof plan.CTA?.URL === "string" && plan.CTA.URL.trim().length > 0
+                  ? plan.CTA.URL.trim()
+                  : CONSULTATION_PATH;
+              const href = localizedPath(locale, rawCtaUrl);
+              const external = isExternalUrl(rawCtaUrl);
+              const target = plan.CTA?.target === "_blank" ? "_blank" : undefined;
+              const ctaLabel =
+                typeof plan.CTA?.text === "string" && plan.CTA.text.trim().length > 0
+                  ? plan.CTA.text
+                  : copy.bookConsultation;
+              const price =
+                typeof plan.price === "number" && Number.isFinite(plan.price)
+                  ? plan.price.toLocaleString(locale === "sw" ? "sw-KE" : "en-KE")
+                  : null;
+              const description = plan.sub_text || plan.description;
+
+              return (
+                <article
+                  key={plan.id ?? plan.name ?? index}
+                  className={
+                    plan.featured
+                      ? "flex h-full flex-col rounded-2xl border-2 border-brand bg-white p-6 shadow-md md:p-7"
+                      : "flex h-full flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm md:p-7"
+                  }
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-primary text-xl font-semibold leading-snug text-primary">{plan.name}</h3>
+                    {plan.featured ? (
+                      <span className="shrink-0 rounded-full bg-brand-50 px-3 py-1 font-secondary text-xs font-semibold text-brand">
+                        {copy.recommended}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {description ? (
+                    <p className="mt-2 font-secondary text-sm leading-relaxed text-neutral-600">{description}</p>
+                  ) : null}
+
+                  {price !== null ? (
+                    <p className="mt-5 flex items-baseline gap-1.5 font-secondary text-neutral-600">
+                      <span className="text-base font-medium">KSh</span>
+                      <span className="font-primary text-3xl font-bold leading-none text-primary">{price}</span>
+                    </p>
+                  ) : null}
+
+                  <div className="mt-6">
+                    {external ? (
+                      <Button
+                        as="a"
+                        href={href}
+                        target={target}
+                        rel={target === "_blank" ? "noopener noreferrer" : undefined}
+                        variant={plan.featured ? "primary" : "outline"}
+                        className="w-full"
+                      >
+                        {ctaLabel}
+                      </Button>
+                    ) : (
+                      <Button
+                        as={Link}
+                        href={href}
+                        target={target}
+                        rel={target === "_blank" ? "noopener noreferrer" : undefined}
+                        variant={plan.featured ? "primary" : "outline"}
+                        className="w-full"
+                      >
+                        {ctaLabel}
+                      </Button>
+                    )}
+                  </div>
+
+                  {perks.length > 0 ? (
+                    <ul className="mt-7 flex flex-1 flex-col gap-3 border-t border-border pt-6">
+                      {perks.map((perk, perkIndex) => (
+                        <li key={`${perk.text}-${perkIndex}`} className="flex items-start gap-3">
+                          <span
+                            aria-hidden="true"
+                            className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand"
+                          >
+                            <IconCheck className="h-3.5 w-3.5" stroke={2.5} />
+                          </span>
+                          <span className="font-secondary text-sm leading-snug text-neutral-700">{perk.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        ) : null}
+      </Container>
+    </section>
   );
 };

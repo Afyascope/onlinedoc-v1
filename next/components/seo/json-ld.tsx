@@ -264,3 +264,40 @@ export function MedicalWebPageSchema({
 
   return <JsonLd id="schema-medical-webpage" data={schema} />;
 }
+
+export function FaqPageSchema({
+  faqs,
+  url,
+  inLanguage,
+}: {
+  faqs: Array<{ question?: unknown; answer?: unknown }>;
+  url: string;
+  inLanguage: string;
+}) {
+  const mainEntity = faqs
+    .map(faq => ({
+      question: typeof faq.question === "string" ? faq.question.trim() : "",
+      answer: typeof faq.answer === "string" ? faq.answer.trim() : "",
+    }))
+    .filter(faq => faq.question && faq.answer)
+    .map(faq => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    }));
+
+  if (mainEntity.length === 0) return null;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    url,
+    inLanguage,
+    mainEntity,
+  };
+
+  return <JsonLd id="schema-faq" data={schema} />;
+}

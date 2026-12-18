@@ -21,7 +21,7 @@ const meteorKeyframes = `
   transform: translateY(-50%);
   width: var(--meteor-width, 50px);
   height: 1px;
-  background: linear-gradient(90deg, #2CB1BC, rgba(255, 255, 255, 0.4), transparent);
+  background: linear-gradient(90deg, #0F766E, rgba(255, 255, 255, 0.4), transparent);
 }
 `;
 

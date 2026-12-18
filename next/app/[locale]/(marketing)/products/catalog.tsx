@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { IconSearch } from "@tabler/icons-react";
 import { ProductCard } from "@/components/products/product-card";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
 
 interface StrapiProduct {
   id: number;
@@ -21,7 +22,8 @@ export function MarketplaceCatalog({ products, locale }: { products: StrapiProdu
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState("newest");
 
-  const purchasable = products || [];
+  const copy = getPublicUiCopy(locale).marketing;
+  const purchasable = useMemo(() => products || [], [products]);
 
   const allCategories = useMemo(() => {
     const cats = new Set<string>();
@@ -61,46 +63,58 @@ export function MarketplaceCatalog({ products, locale }: { products: StrapiProdu
   return (
     <div id="marketplace" className="py-16 md:py-20">
       <h2 className="text-3xl md:text-5xl font-bold font-primary text-primary mb-4">
-        Digital Health Marketplace
+        {copy.digitalMarketplace}
       </h2>
-      <p className="text-neutral-500 font-secondary text-lg max-w-2xl mb-8">
-        Downloadable health products created by our clinicians.
+      <p className="mb-8 max-w-2xl font-secondary text-lg text-neutral-500">
+        {copy.marketplaceDescription}
       </p>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-8">
         <div className="relative flex-1">
-          <IconSearch size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <label htmlFor="marketplace-search" className="sr-only">
+            {copy.searchProductsLabel}
+          </label>
+          <IconSearch size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
-            type="text"
-            placeholder="Search products..."
+            id="marketplace-search"
+            type="search"
+            placeholder={copy.searchProductsPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-white text-sm text-primary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
+            className="w-full rounded-xl border border-border bg-white py-2.5 pl-10 pr-4 text-sm text-primary placeholder:text-neutral-400 transition-all focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
           />
         </div>
+        <label htmlFor="marketplace-category" className="sr-only">
+          {copy.allCategories}
+        </label>
         <select
+          id="marketplace-category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-border bg-white text-sm text-primary"
+          className="rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
         >
-          <option value="">All Categories</option>
+          <option value="">{copy.allCategories}</option>
           {allCategories.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
+        <label htmlFor="marketplace-sort" className="sr-only">
+          {copy.sortNewest}
+        </label>
         <select
+          id="marketplace-sort"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-border bg-white text-sm text-primary"
+          className="rounded-xl border border-border bg-white px-4 py-2.5 text-sm text-primary focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
         >
-          <option value="newest">Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
+          <option value="newest">{copy.sortNewest}</option>
+          <option value="price_asc">{copy.sortPriceLowHigh}</option>
+          <option value="price_desc">{copy.sortPriceHighLow}</option>
         </select>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-center py-12 text-neutral-400">No products found</p>
+        <p className="py-12 text-center text-neutral-500">{copy.noProductsFound}</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filtered.map((product) => (

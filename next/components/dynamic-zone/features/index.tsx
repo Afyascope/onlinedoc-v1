@@ -1,105 +1,167 @@
-"use client";
-import { motion } from "framer-motion";
-import React from "react";
 import { Container } from "../../container";
-import { Heading } from "../../elements/heading";
-import { Subheading } from "../../elements/subheading";
-import { FeatureIconContainer } from "./feature-icon-container";
-import { GradientContainer } from "../../gradient-container";
 import {
-  Card,
-  CardDescription,
-  CardSkeletonContainer,
-  CardTitle,
-} from "./card";
-import { IconRocket } from "@tabler/icons-react";
-import { SkeletonOne } from "./skeletons/first";
-import { SkeletonTwo } from "./skeletons/second";
-import { SkeletonThree } from "./skeletons/third";
-import { SkeletonFour } from "./skeletons/fourth";
+  IconChartHistogram,
+  IconHeartRateMonitor,
+  IconMessages,
+  IconShieldCheck,
+} from "@tabler/icons-react";
 
-const wordToNumber: { [key: string]: number } = {
-  one: 1,
-  two: 2,
-  three: 3
+type FeatureStat = {
+  number?: string;
+  text?: string;
 };
 
-function convertWordToNumber(word: string) {
-  return wordToNumber[word.toLowerCase()] || null;
+type FeatureCardData = {
+  title?: string;
+  Title?: string;
+  description?: string;
+  top_items?: FeatureStat[];
+  before_ray_items?: Record<string, string>;
+  after_ray_items?: Record<string, string>;
+};
+
+type FeatureCard = {
+  key: string;
+  icon: typeof IconHeartRateMonitor;
+  title?: string;
+  description?: string;
+  stats?: FeatureStat[];
+  tags?: string[];
+};
+
+function rayTags(card?: FeatureCardData | null): string[] {
+  return [card?.before_ray_items, card?.after_ray_items].flatMap((group) =>
+    group && typeof group === "object"
+      ? Object.values(group).filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+      : [],
+  );
 }
 
-export const Features = ({ heading, sub_heading, globe_card, ray_card, graph_card, social_media_card }: { heading: string, sub_heading: string, globe_card: any, ray_card: any, graph_card: any, social_media_card: any }) => {
+export const Features = ({
+  heading,
+  sub_heading,
+  globe_card,
+  ray_card,
+  graph_card,
+  social_media_card,
+}: {
+  heading?: string;
+  sub_heading?: string;
+  globe_card?: FeatureCardData | null;
+  ray_card?: FeatureCardData | null;
+  graph_card?: FeatureCardData | null;
+  social_media_card?: FeatureCardData | null;
+}) => {
+  const cards: FeatureCard[] = [
+    {
+      key: "globe",
+      icon: IconHeartRateMonitor,
+      title: globe_card?.title,
+      description: globe_card?.description,
+    },
+    {
+      key: "ray",
+      icon: IconShieldCheck,
+      title: ray_card?.title,
+      description: ray_card?.description,
+      tags: rayTags(ray_card),
+    },
+    {
+      key: "graph",
+      icon: IconChartHistogram,
+      title: graph_card?.title,
+      description: graph_card?.description,
+      stats: Array.isArray(graph_card?.top_items)
+        ? graph_card.top_items.filter((item) => item?.number || item?.text)
+        : [],
+    },
+    {
+      key: "social",
+      icon: IconMessages,
+      title: social_media_card?.title || social_media_card?.Title,
+      description: social_media_card?.description,
+    },
+  ].filter((card) => Boolean(card.title || card.description));
+
+  if (!heading && !sub_heading && cards.length === 0) return null;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-    >
-      <GradientContainer>
-      <Container className="py-20 max-w-7xl mx-auto  relative z-40">
-        <FeatureIconContainer className="flex justify-center items-center overflow-hidden">
-          <IconRocket className="h-6 w-6 text-primary" />
-        </FeatureIconContainer>
-        <Heading className="pt-4">{heading}</Heading>
-        <Subheading className="max-w-3xl mx-auto">
-          {sub_heading}
-        </Subheading>
+    <section aria-label={heading || undefined} className="bg-white py-16 md:py-24">
+      <Container>
+        {(heading || sub_heading) && (
+          <header className="max-w-3xl">
+            {heading ? (
+              <h2 className="font-primary text-3xl font-bold leading-tight tracking-tight text-primary md:text-4xl">
+                {heading}
+              </h2>
+            ) : null}
+            {sub_heading ? (
+              <p className="mt-4 font-secondary text-base leading-relaxed text-neutral-600 md:text-lg">
+                {sub_heading}
+              </p>
+            ) : null}
+          </header>
+        )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 py-10">
-          {globe_card && (
-            <Card className={`md:col-span-${convertWordToNumber(globe_card?.span) || '2'}`} >
-              <CardTitle>{globe_card.title}</CardTitle>
-              <CardDescription>
-                {globe_card.description}
-              </CardDescription>
-              <CardSkeletonContainer>
-                <SkeletonOne />
-              </CardSkeletonContainer>
-            </Card>
-          )}
+        {cards.length > 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {cards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <article
+                  key={card.key}
+                  className="flex h-full flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm md:p-7"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand"
+                  >
+                    <Icon className="h-6 w-6" stroke={1.8} />
+                  </span>
+                  {card.title ? (
+                    <h3 className="mt-5 font-primary text-xl font-semibold leading-snug text-primary">
+                      {card.title}
+                    </h3>
+                  ) : null}
+                  {card.description ? (
+                    <p className="mt-2 font-secondary text-base leading-relaxed text-neutral-600">
+                      {card.description}
+                    </p>
+                  ) : null}
 
-          {ray_card && (
-            <Card className={`md:col-span-${convertWordToNumber(ray_card?.span) || '1'}`} >
-              <CardSkeletonContainer className="max-w-[16rem] mx-auto">
-                <SkeletonTwo />
-              </CardSkeletonContainer>
-              <CardTitle>{ray_card.title}</CardTitle>
-              <CardDescription>
-                {ray_card.description}
-              </CardDescription>
-            </Card>
-          )}
+                  {card.stats && card.stats.length > 0 ? (
+                    <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
+                      {card.stats.map((stat, index) => (
+                        <div key={`${stat.text ?? stat.number}-${index}`}>
+                          <dt className="font-primary text-2xl font-bold text-primary">{stat.number || stat.text}</dt>
+                          {stat.number && stat.text ? (
+                            <dd className="mt-1 font-secondary text-sm leading-snug text-neutral-600">
+                              {stat.text}
+                            </dd>
+                          ) : null}
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
 
-          {graph_card && (
-            <Card className={`md:col-span-${convertWordToNumber(graph_card?.span) || '2'}`} >
-              <CardSkeletonContainer
-                showGradient={false}
-                className="max-w-[16rem] mx-auto"
-              >
-                <SkeletonThree />
-              </CardSkeletonContainer>
-              <CardTitle>{graph_card.title}</CardTitle>
-              <CardDescription>
-                {graph_card.description}
-              </CardDescription>
-            </Card>
-          )}
-
-          {social_media_card && (
-            <Card className={`md:col-span-${convertWordToNumber(social_media_card?.span) || '1'}`} >
-              <CardSkeletonContainer showGradient={false}>
-                <SkeletonFour />
-              </CardSkeletonContainer>
-              <CardTitle>{social_media_card.title}</CardTitle>
-              <CardDescription>
-                {social_media_card.description}
-              </CardDescription>
-            </Card>
-          )}
-        </div>
+                  {card.tags && card.tags.length > 0 ? (
+                    <ul className="mt-6 flex flex-wrap gap-2 border-t border-border pt-5">
+                      {card.tags.map((tag) => (
+                        <li
+                          key={tag}
+                          className="rounded-full bg-brand-50 px-3 py-1 font-secondary text-xs font-medium text-brand"
+                        >
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        ) : null}
       </Container>
-    </GradientContainer>
-    </motion.div>
+    </section>
   );
 };

@@ -1,5 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db";
 import { user, session, account, verification } from "@/db/schema";
@@ -8,19 +9,50 @@ import { emailRateLimit } from "@/lib/email/rate-limit";
 import { emailTrace, serializeEmailError } from "@/lib/email/trace";
 import { appUrl as configuredAppUrl } from "@/lib/config";
 import { isPublicRegistrationRole } from "@/lib/public-registration-role.mjs";
+import { sameOriginFromRequest } from "@/lib/auth-origin.mjs";
+
+const requestedRegistrationRoles = new WeakMap<Request, "patient" | "clinician">();
+
+function requestedRegistrationRole(body: unknown): "patient" | "clinician" {
+  if (!body || typeof body !== "object" || !("role" in body)) return "patient";
+  const role = (body as { role?: unknown }).role;
+  if (!isPublicRegistrationRole(role)) {
+    throw APIError.from("BAD_REQUEST", {
+      code: "INVALID_REGISTRATION_ROLE",
+      message: "Role must be either patient or clinician",
+    });
+  }
+  return role;
+}
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: { user, session, account, verification },
   }),
+  trustedOrigins: (request) => sameOriginFromRequest(request),
+  hooks: {
+    before: async (ctx) => {
+      const path = (ctx as { path?: string }).path;
+      if (path !== "/sign-up/email") return;
+      const role = requestedRegistrationRole(ctx.body);
+      if (ctx.request) requestedRegistrationRoles.set(ctx.request, role);
+    },
+  },
   databaseHooks: {
     user: {
       create: {
-        before: async (newUser) => {
+        before: async (newUser, context) => {
           // Public sign-up may choose only these roles. Administrative roles
           // continue to be assigned through trusted server-side provisioning.
-          if (!isPublicRegistrationRole(newUser.role)) return false;
+          const requestedRole = context?.request
+            ? requestedRegistrationRoles.get(context.request)
+            : undefined;
+          const role = requestedRole ?? newUser.role;
+          if (!isPublicRegistrationRole(role)) return false;
+          if (requestedRole && newUser.role !== requestedRole) {
+            return { data: { role: requestedRole } };
+          }
         },
         after: async (createdUser) => {
           emailTrace("registration.complete", {
@@ -99,7 +131,9 @@ export const auth = betterAuth({
         type: "string",
         required: true,
         defaultValue: "patient",
-        input: true,
+        // Public sign-up roles are validated server-side from the request and
+        // applied in databaseHooks; raw additional-field input stays disabled.
+        input: false,
       },
       clinicianApproved: {
         type: "boolean",
@@ -131,6 +165,7 @@ export const auth = betterAuth({
   },
   advanced: {
     defaultSessionExpiresIn: 604800,
+    disableOriginCheck: false,
     secureCookies: process.env.NODE_ENV === "production",
     useSecureCookies: process.env.NODE_ENV === "production",
     crossSubDomainCookies: {

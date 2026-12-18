@@ -10,7 +10,7 @@ export const StickyScroll = ({
     title: string;
     description: string;
     icon?: React.ReactNode;
-    content?: React.ReactNode; // Added content to type definition
+    content?: React.ReactNode;
   }[];
 }) => {
   return (
@@ -71,7 +71,7 @@ export const ScrollContent = ({
         duration: 0.3,
       }}
       key={item.title + index}
-      className="my-40 relative grid grid-cols-2 gap-12" // Increased gap for better spacing
+      className="my-40 relative grid grid-cols-2 gap-12"
     >
       <motion.div
         key={item.title + index}
@@ -91,8 +91,8 @@ export const ScrollContent = ({
           }}
           className=""
         >
-          {/* Icon Wrapper with Cyan Glow */}
-          <div className="mb-4 text-[#00c2cb] drop-shadow-[0_0_10px_rgba(0,194,203,0.3)]">
+          {/* Icon Wrapper with Brand Glow */}
+          <div className="mb-4 text-brand drop-shadow-[0_0_10px_rgba(15,118,110,0.3)]">
             {item.icon}
           </div>
 
@@ -137,7 +137,7 @@ export const ScrollContentMobile = ({
       </motion.div>
       <div className="w-full">
         <motion.div className="mb-6">
-          <div className="mb-2 text-[#00c2cb]">{item.icon}</div>
+          <div className="mb-2 text-brand">{item.icon}</div>
           
           <motion.h2 className="mt-2 font-bold text-2xl lg:text-4xl text-primary">
             {item.title}

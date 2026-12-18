@@ -2,8 +2,9 @@
 
 import { cn } from "@/lib/utils";
 import { Link } from "next-view-transitions";
-import { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { getLocaleFromPathname } from "@/lib/locale-path.mjs";
+import { ReactNode } from "react";
 
 type Props = {
   href: string; // FIXED: Changed from 'never' to 'string'
@@ -21,26 +22,26 @@ export function NavbarItem({
   className,
 }: Props) {
   const pathname = usePathname();
-
-  // Better Active Logic:
-  // 1. If explicitly set to 'active' prop = true
-  // 2. OR if current path includes this link (e.g. /blog/post-1 includes /blog)
-  // 3. BUT handle the Home '/' case so it doesn't stay active on every page.
-  const isHome = href === "/";
-  const isActive = active || (isHome ? pathname === href : pathname?.includes(href));
+  const currentPath = (pathname || "/").replace(/\/+$/, "") || "/";
+  const hrefPath = (href.split(/[?#]/, 1)[0] || "/").replace(/\/+$/, "") || "/";
+  const locale = getLocaleFromPathname(currentPath);
+  const isHome = hrefPath === "/" || (locale !== null && hrefPath === `/${locale}`);
+  const isActive = Boolean(active) || (isHome
+    ? currentPath === hrefPath
+    : currentPath === hrefPath || currentPath.startsWith(`${hrefPath}/`));
 
   return (
     <Link
       href={href}
+      aria-current={isActive ? "page" : undefined}
+      target={target}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       className={cn(
-        "flex items-center justify-center text-sm font-medium leading-[110%] px-4 py-2 rounded-full transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
-        "text-neutral-600 hover:text-primary hover:bg-primary/5",
-        
+        "flex min-h-11 items-center justify-center rounded-full px-3 py-2 text-sm font-medium leading-[110%] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2",
+        "text-neutral-600 hover:bg-primary/5 hover:text-primary",
         isActive && "bg-primary/10 text-primary shadow-[0px_1px_0px_0px_rgba(15,42,67,0.1)_inset]",
-        
         className
       )}
-      target={target}
     >
       {children}
     </Link>

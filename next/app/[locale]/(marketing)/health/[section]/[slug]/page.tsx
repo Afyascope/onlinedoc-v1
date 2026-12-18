@@ -12,6 +12,7 @@ import { contentDescription, contentTitle, healthLabel, healthSections, sectionT
 import { absoluteUrl, detailAlternates } from "@/lib/seo/alternates";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { BreadcrumbSchema, MedicalWebPageSchema } from "@/components/seo/json-ld";
+import { formatLongDate } from "@/lib/i18n/format";
 
 function sectionFromParam(value: string): HealthSection | undefined {
   return (Object.keys(healthSections) as HealthSection[]).find(key => healthSections[key].route === value);
@@ -71,27 +72,17 @@ export default async function HealthDetail({ params }: { params: { locale: strin
     ? `/${params.locale}/blog/${params.slug}`
     : `/${params.locale}/health/${params.section}/${params.slug}`;
   const pageUrl = absoluteUrl(canonicalPath);
-  const updatedDate = item.updatedAt || item.publishedAt;
-  const updatedAt = updatedDate && !Number.isNaN(new Date(updatedDate).getTime())
-    ? new Date(updatedDate)
-    : null;
-  const updatedLabel = updatedAt
-    ? updatedAt.toLocaleDateString(params.locale === "sw" ? "sw-KE" : "en-KE", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : null;
+  const updatedLabel = formatLongDate(item.updatedAt || item.publishedAt, params.locale) || null;
   const sectionHref = section === "articles"
     ? absoluteUrl(`/${params.locale}/blog`)
     : absoluteUrl(`/${params.locale}/health/${params.section}`);
   const sectionCrumb = section === "articles"
-    ? (params.locale === "sw" ? "Makala" : "Blog")
+    ? healthLabel(params.locale, "blog")
     : sectionTitle(section, params.locale);
   const breadcrumbs = section === "articles"
     ? [
         {
-          name: params.locale === "sw" ? "Nyumbani" : "Home",
+          name: healthLabel(params.locale, "home"),
           href: absoluteUrl(`/${params.locale}`),
         },
         { name: sectionCrumb, href: sectionHref },
@@ -99,11 +90,11 @@ export default async function HealthDetail({ params }: { params: { locale: strin
       ]
     : [
         {
-          name: params.locale === "sw" ? "Nyumbani" : "Home",
+          name: healthLabel(params.locale, "home"),
           href: absoluteUrl(`/${params.locale}`),
         },
         {
-          name: params.locale === "sw" ? "Afya" : "Health",
+          name: healthLabel(params.locale, "health"),
           href: absoluteUrl(`/${params.locale}/health`),
         },
         { name: sectionCrumb, href: sectionHref },
@@ -147,11 +138,11 @@ export default async function HealthDetail({ params }: { params: { locale: strin
         {section === "articles" && item.categories?.length ? <ul className="mt-5 flex flex-wrap gap-2" aria-label={healthLabel(params.locale, "categories")}>{item.categories.map((cat, i) => <li key={`${cat.name}-${i}`} className="rounded-full bg-info-bg px-3 py-1 text-xs font-semibold text-primary">{cat.name}</li>)}</ul> : null}
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
           <span>
-            {params.locale === "sw" ? "Imechapishwa na " : "Published by "}
-            <Link href={`/${params.locale}`} className="font-medium text-brand hover:underline">OnlineDoc Healthcare</Link>
+            {healthLabel(params.locale, "publishedBy")}{" "}
+            <Link href={`/${params.locale}`} className="font-medium text-brand hover:underline">{healthLabel(params.locale, "authorTeam")}</Link>
           </span>
           {updatedLabel ? <span aria-hidden="true">·</span> : null}
-          {updatedLabel ? <span>{params.locale === "sw" ? "Imesasishwa" : "Last updated"} {updatedLabel}</span> : null}
+          {updatedLabel ? <span>{healthLabel(params.locale, "lastUpdated")} {updatedLabel}</span> : null}
         </div>
       </header>
       <ContentSections item={item} locale={params.locale} fields={fieldMap[section]} />
@@ -161,10 +152,10 @@ export default async function HealthDetail({ params }: { params: { locale: strin
           href={`/${params.locale}/terms-of-service#medical-disclaimer`}
           className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          {params.locale === "sw" ? "Soma kanusho kamili la matibabu" : "Read the full medical disclaimer"}
+          {healthLabel(params.locale, "readFullDisclaimer")}
         </Link>
       </p>
-      {section === "tests" && item.generalInterpretation?.length ? <p className="mt-6 text-sm text-neutral-600">{params.locale === "sw" ? "Matokeo ya kipimo pekee hayawezi kuthibitisha utambuzi." : "A test result on its own cannot establish a diagnosis."}</p> : null}
+      {section === "tests" && item.generalInterpretation?.length ? <p className="mt-6 text-sm text-neutral-600">{healthLabel(params.locale, "testResultNote")}</p> : null}
     </article>
     <div className="mx-auto max-w-5xl">
       {related.map(group => <RelatedContent key={group.title} title={group.title} items={group.items} section={group.section} locale={params.locale} />)}

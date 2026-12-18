@@ -1,6 +1,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { SectionErrorBoundary } from '../error-boundary';
+import { sanitizeProductDynamicZone } from '@/lib/strapi/sanitizeProduct';
 
 interface DynamicZoneComponent {
   __component: string;
@@ -31,10 +32,11 @@ const componentMapping: { [key: string]: any } = {
 }
 
 const DynamicZoneManager: React.FC<Props> = ({ dynamicZone, locale, isHomepage = false }) => {
+  const safeDynamicZone = sanitizeProductDynamicZone(dynamicZone);
   return (
     <div>
       {
-        dynamicZone?.map((componentData) => {
+        safeDynamicZone?.map((componentData) => {
           const Component = componentMapping[componentData.__component];
           if (!Component) {
             console.warn(`No component found for: ${componentData.__component}`);

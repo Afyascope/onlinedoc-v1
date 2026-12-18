@@ -1,22 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { Container } from "@/components/container";
 import { Link } from "next-view-transitions";
 import { getDashboardPath } from "@/lib/clinician-status";
 import { safeAuthRedirect } from "@/lib/auth-redirect.mjs";
+import { getLocaleFromPathname, localizedPath } from "@/lib/locale-path.mjs";
 
 export function LoginForm() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const locale = getLocaleFromPathname(pathname) || "en";
   const requestedRedirect = searchParams.get("redirect");
   const verified = searchParams.get("verified") === "true";
   const { login } = useAuth();
-  const registerHref = requestedRedirect
-    ? `/register?redirect=${encodeURIComponent(safeAuthRedirect(requestedRedirect, "/dashboard/patient"))}`
-    : "/register";
+  const registerHref = localizedPath(
+    locale,
+    requestedRedirect
+      ? `/register?redirect=${encodeURIComponent(safeAuthRedirect(requestedRedirect, localizedPath(locale, "/dashboard/patient")))}`
+      : "/register",
+  );
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,9 +43,9 @@ export function LoginForm() {
       return;
     }
 
-    const fallback = result.user ? getDashboardPath(result.user) : "/dashboard/patient";
+    const fallback = localizedPath(locale, result.user ? getDashboardPath(result.user) : "/dashboard/patient");
     const destination = requestedRedirect
-      ? safeAuthRedirect(requestedRedirect, fallback)
+      ? localizedPath(locale, safeAuthRedirect(requestedRedirect, fallback))
       : fallback;
     router.push(destination);
   };
@@ -55,7 +61,7 @@ export function LoginForm() {
             <p className="text-neutral-600 mt-2 text-sm font-secondary">
               Sign in to your OnlineDoc account
             </p>
-            {verified && <p className="mt-3 rounded-xl bg-[#E0FCFF] px-3 py-2 text-sm text-primary">Email verified successfully.</p>}
+            {verified && <p className="mt-3 rounded-xl bg-info-bg px-3 py-2 text-sm text-primary">Email verified successfully.</p>}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -102,7 +108,7 @@ export function LoginForm() {
                 <span className="text-sm text-neutral-600 font-secondary">Remember me</span>
               </label>
               <Link
-                href="/forgot-password"
+                href={localizedPath(locale, "/forgot-password")}
                 className="text-sm text-brand hover:text-brand-hover font-medium"
               >
                 Forgot password?

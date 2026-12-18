@@ -38,6 +38,21 @@ function signIn(email, password) {
   });
 }
 
+function signUp(body) {
+  return authRequest("/sign-up/email", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: baseUrl,
+    },
+    body: JSON.stringify({
+      name: "Registration Test",
+      password: "Registration!2026",
+      ...body,
+    }),
+  });
+}
+
 function responseCookie(response) {
   const values = typeof response.headers.getSetCookie === "function"
     ? response.headers.getSetCookie()
@@ -147,4 +162,130 @@ test("the stored credential uses Better Auth hashing and verifies the fixture pa
   assert.ok(credential?.password);
   assert.notEqual(credential.password, fixture.LOCAL_AUTH_TEST_PASSWORD);
   assert.equal(await verifyPassword({ hash: credential.password, password: fixture.LOCAL_AUTH_TEST_PASSWORD }), true);
+});
+
+test("registration accepts the served origin on a non-default port and rejects cross-origin requests", async () => {
+  const suffix = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+  const servedOrigin = "http://localhost:3457";
+  const signUpAtServedOrigin = (origin, email) => auth.handler(new Request(`${servedOrigin}/api/auth/sign-up/email`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin,
+    },
+    body: JSON.stringify({
+      name: "Origin Test",
+      email,
+      password: "Registration!2026",
+      role: "patient",
+    }),
+  }));
+
+  const accepted = await signUpAtServedOrigin(servedOrigin, `served-origin-${suffix}@example.test`);
+  assert.equal(accepted.status, 200);
+  assert.equal((await accepted.json()).user.role, "patient");
+
+  const rejected = await signUpAtServedOrigin("https://evil.example", `cross-origin-${suffix}@example.test`);
+  assert.equal(rejected.status, 403);
+  assert.equal((await rejected.json()).code, "INVALID_ORIGIN");
+});
+
+test("public registration persists only validated patient and clinician roles", async () => {
+  const suffix = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+  const emails = {
+    omitted: `signup-omitted-${suffix}@example.test`,
+    patient: `signup-patient-${suffix}@example.test`,
+    clinician: `signup-clinician-${suffix}@example.test`,
+    admin: `signup-admin-${suffix}@example.test`,
+    invalid: `signup-invalid-${suffix}@example.test`,
+    empty: `signup-empty-${suffix}@example.test`,
+    nullRole: `signup-null-${suffix}@example.test`,
+  };
+
+  const omitted = await signUp({ email: emails.omitted });
+  assert.equal(omitted.status, 200);
+  assert.equal((await omitted.json()).user.role, "patient");
+
+  const patient = await signUp({ email: emails.patient, role: "patient" });
+  assert.equal(patient.status, 200);
+  assert.equal((await patient.json()).user.role, "patient");
+
+  const clinician = await signUp({
+    email: emails.clinician,
+    role: "clinician",
+    clinicianApproved: true,
+    clinicianStatus: "APPROVED",
+  });
+  assert.equal(clinician.status, 200);
+  const clinicianBody = await clinician.json();
+  assert.equal(clinicianBody.user.role, "clinician");
+  assert.equal(clinicianBody.user.clinicianApproved, false);
+  assert.equal(clinicianBody.user.clinicianStatus, "PENDING");
+
+  for (const [key, role] of [["admin", "admin"], ["invalid", "doctor"], ["empty", ""], ["nullRole", null]]) {
+    const response = await signUp({ email: emails[key], role });
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.equal(body.code, "INVALID_REGISTRATION_ROLE");
+  }
+
+  const rows = await db
+    .select({
+      email: schema.user.email,
+      role: schema.user.role,
+      clinicianApproved: schema.user.clinicianApproved,
+      clinicianStatus: schema.user.clinicianStatus,
+    })
+    .from(schema.user);
+  const byEmail = new Map(rows.map((row) => [row.email, row]));
+
+  assert.equal(byEmail.get(emails.omitted)?.role, "patient");
+  assert.equal(byEmail.get(emails.patient)?.role, "patient");
+  assert.equal(byEmail.get(emails.clinician)?.role, "clinician");
+  assert.equal(byEmail.get(emails.clinician)?.clinicianApproved, false);
+  assert.equal(byEmail.get(emails.clinician)?.clinicianStatus, "PENDING");
+  for (const key of ["admin", "invalid", "empty", "nullRole"]) {
+    assert.equal(byEmail.has(emails[key]), false);
+  }
+});
+
+test("duplicate unverified registration does not create another user row", async () => {
+  const suffix = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+  const email = `signup-duplicate-${suffix}@example.test`;
+
+  const first = await signUp({ email, role: "patient" });
+  assert.equal(first.status, 200);
+
+  const duplicate = await signUp({ email, role: "patient" });
+  assert.equal(duplicate.status, 200);
+
+  const rows = await db
+    .select({ id: schema.user.id, role: schema.user.role })
+    .from(schema.user)
+    .where(eq(schema.user.email, email));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].role, "patient");
+});
+
+test("transactional email templates render under the server runtime", async () => {
+  const { renderEmail } = await import("../lib/email/renderer.ts");
+  const templates = [
+    ["verify-email", { name: "Test User", verificationUrl: "http://localhost:3000/verify-email?token=test" }],
+    ["welcome", { name: "Test User", dashboardUrl: "http://localhost:3000/dashboard" }],
+    ["reset-password", { resetUrl: "http://localhost:3000/reset-password?token=test" }],
+    ["password-changed", { name: "Test User" }],
+    ["consultation-booked", { recipientName: "Test User", title: "Consultation", consultationUrl: "http://localhost:3000/consultation" }],
+    ["consultation-reminder", { name: "Test User", title: "Consultation", date: "Tomorrow", url: "http://localhost:3000/consultation" }],
+    ["clinician-approved", { name: "Test User", dashboardUrl: "http://localhost:3000/dashboard" }],
+    ["marketplace-receipt", { name: "Test User", orderId: "order-1", items: [{ name: "Product", quantity: 1, price: "100" }], total: "100", currency: "KES", libraryUrl: "http://localhost:3000/library" }],
+    ["product-download", { name: "Test User", productName: "Product", downloadUrl: "http://localhost:3000/download" }],
+    ["order-status", { name: "Test User", orderId: "order-1", status: "paid", url: "http://localhost:3000/order" }],
+    ["contact-message", { name: "Test User", email: "test@example.test", message: "Help" }],
+  ];
+
+  for (const [template, props] of templates) {
+    const html = renderEmail(template, props);
+    assert.match(html, /^<!doctype html>/);
+    assert.match(html, /Online<span[^>]*>Doc<\/span>/);
+  }
 });

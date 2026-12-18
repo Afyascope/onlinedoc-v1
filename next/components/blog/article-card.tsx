@@ -1,10 +1,11 @@
 import { Link } from "next-view-transitions";
-import { format } from "date-fns";
 import Balancer from "react-wrap-balancer";
 import { IconArrowRight } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { truncate } from "@/lib/utils";
 import { Article } from "@/types/types";
+import { getPublicUiCopy } from "@/lib/i18n/public-ui";
+import { formatLongDate, formatShortDate } from "@/lib/i18n/format";
 import { ArticleMedia } from "./article-media";
 
 type ArticleCardVariant = "default" | "featured" | "compact";
@@ -28,10 +29,10 @@ export function CategoryBadge({ name }: { name: string }) {
   );
 }
 
-function ReadArticle() {
+function ReadArticle({ label }: { label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-      Read article
+      {label}
       <IconArrowRight
         size={16}
         aria-hidden="true"
@@ -50,6 +51,9 @@ export function ArticleCard({
   const href = articleHref(article, locale);
   const categories = article.categories ?? [];
   const alt = article.image?.alternativeText || article.title;
+  const copy = getPublicUiCopy(locale).marketing;
+  const longDate = formatLongDate(article.publishedAt, locale);
+  const shortDate = formatShortDate(article.publishedAt, locale);
 
   if (variant === "featured") {
     return (
@@ -92,9 +96,9 @@ export function ArticleCard({
               dateTime={article.publishedAt}
               className="font-secondary text-sm text-neutral-600"
             >
-              {format(new Date(article.publishedAt), "MMMM dd, yyyy")}
+              {longDate}
             </time>
-            <ReadArticle />
+            <ReadArticle label={copy.readArticle} />
           </div>
         </div>
       </Link>
@@ -136,12 +140,9 @@ export function ArticleCard({
               dateTime={article.publishedAt}
               className="font-secondary text-xs text-neutral-500"
             >
-              {format(new Date(article.publishedAt), "MMM dd, yyyy")}
+              {shortDate}
             </time>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
-              Read
-              <IconArrowRight size={14} aria-hidden="true" />
-            </span>
+            <ReadArticle label={copy.readArticle} />
           </div>
         </div>
       </Link>
@@ -188,9 +189,9 @@ export function ArticleCard({
             dateTime={article.publishedAt}
             className="font-secondary text-xs text-neutral-500"
           >
-            {format(new Date(article.publishedAt), "MMM dd, yyyy")}
+            {shortDate}
           </time>
-          <ReadArticle />
+          <ReadArticle label={copy.readArticle} />
         </div>
       </div>
     </Link>

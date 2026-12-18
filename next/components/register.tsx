@@ -86,7 +86,7 @@ export const Register = () => {
 
 const BenefitItem = ({ text }: { text: string }) => (
   <div className="flex items-center gap-3">
-    <div className="h-6 w-6 rounded-full bg-[#E0FCFF] border border-brand flex items-center justify-center flex-shrink-0">
+    <div className="h-6 w-6 rounded-full bg-info-bg border border-brand flex items-center justify-center flex-shrink-0">
       <IconCheck className="h-3.5 w-3.5 text-primary stroke-[3px]" />
     </div>
     <span className="text-neutral-700 font-medium">{text}</span>

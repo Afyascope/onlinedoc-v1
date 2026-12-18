@@ -1,53 +1,64 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Container } from "@/components/container";
-import { Heading } from "@/components/elements/heading";
-import { Subheading } from "@/components/elements/subheading"; 
-import { FeatureIconContainer } from "./features/feature-icon-container";
-import { IconHelpHexagonFilled } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 
-export const FAQ = ({ heading, sub_heading, faqs }: { heading: string, sub_heading: string, faqs: any[] }) => {
+type FaqItem = {
+  id?: number | string;
+  question?: string;
+  answer?: string;
+};
+
+export const FAQ = ({
+  heading,
+  sub_heading,
+  faqs,
+}: {
+  heading?: string;
+  sub_heading?: string;
+  faqs?: FaqItem[] | null;
+}) => {
+  const items = (Array.isArray(faqs) ? faqs : []).filter(
+    (faq) => typeof faq?.question === "string" && faq.question.trim() && typeof faq.answer === "string" && faq.answer.trim(),
+  );
+
+  if (!heading && !sub_heading && items.length === 0) return null;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-    >
-      <Container className="flex flex-col items-center justify-between pb-20 relative z-20">
-      
-      {/* HEADER SECTION */}
-      <div className="pt-20 md:pt-40 text-center max-w-3xl mx-auto">
-        <FeatureIconContainer className="flex justify-center items-center overflow-hidden bg-neutral-50 mx-auto">
-          <IconHelpHexagonFilled className="h-6 w-6 text-primary" />
-        </FeatureIconContainer>
-        <Heading as="h1" className="mt-4">
-          {heading}
-        </Heading>
-        {/* FIXED: Added the missing Subheading here */}
-        <Subheading className="mt-4 text-neutral-600">
-          {sub_heading}
-        </Subheading>
-      </div>
-      
-      {/* GRID SECTION */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 py-20">
-        {faqs && faqs.map((faq: { question: string, answer: string }) => (
-          <div 
-            key={faq.question} 
-            className="p-6 rounded-2xl bg-white border border-border/50 hover:border-border transition-colors"
-          >
-            <h4 className="text-lg font-bold text-primary font-primary leading-snug">
-              {faq.question}
-            </h4>
-            <p className="mt-3 text-neutral-600 font-secondary text-sm leading-relaxed">
-              {faq.answer}
-            </p>
+    <section aria-label={heading || undefined} className="bg-white py-16 md:py-24">
+      <Container>
+        {(heading || sub_heading) && (
+          <header className="max-w-3xl">
+            {heading ? (
+              <h2 className="font-primary text-3xl font-bold leading-tight tracking-tight text-primary md:text-4xl">
+                {heading}
+              </h2>
+            ) : null}
+            {sub_heading ? (
+              <p className="mt-4 font-secondary text-base leading-relaxed text-neutral-600 md:text-lg">
+                {sub_heading}
+              </p>
+            ) : null}
+          </header>
+        )}
+
+        {items.length > 0 ? (
+          <div className="mt-10 max-w-3xl divide-y divide-border rounded-2xl border border-border bg-surface px-5 sm:px-6">
+            {items.map((faq, index) => (
+              <details key={faq.id ?? faq.question ?? index} className="group py-1">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-primary text-base font-semibold leading-snug text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg sm:text-lg [&::-webkit-details-marker]:hidden">
+                  <span>{faq.question}</span>
+                  <IconPlus
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 text-brand transition-transform duration-200 group-open:rotate-45"
+                  />
+                </summary>
+                <div className="pb-4 pr-8 font-secondary text-sm leading-relaxed text-neutral-600 sm:text-base">
+                  <p>{faq.answer}</p>
+                </div>
+              </details>
+            ))}
           </div>
-        ))}
-      </div>
-    </Container>
-    </motion.div>
+        ) : null}
+      </Container>
+    </section>
   );
 };

@@ -36,7 +36,7 @@ function resolveImageSrc(image?: AnimatedTooltipImage | null): string | null {
 }
 
 const avatarClassName =
-  "object-cover !m-0 !p-0 object-top rounded-full h-14 w-14 border-2 group-hover:scale-105 group-hover:z-30 border-[#001f3f] relative transition duration-500";
+  "object-cover !m-0 !p-0 object-top rounded-full h-14 w-14 border-2 group-hover:scale-105 group-hover:z-30 border-primary relative transition duration-500";
 
 export const AnimatedTooltip = ({
   items,
@@ -85,7 +85,7 @@ export const AnimatedTooltip = ({
         return (
           <div
             className="-mr-4 relative group"
-            key={item.id} // Changed key to ID for better uniqueness
+            key={item.id}
             onMouseEnter={() => setHoveredIndex(item.id)}
             onMouseLeave={() => setHoveredIndex(null)}
           >
@@ -109,17 +109,14 @@ export const AnimatedTooltip = ({
                     rotate: rotate,
                     whiteSpace: "nowrap",
                   }}
-                  // CHANGE 1: bg-black -> bg-[#001f3f] (AfyaScope Navy)
-                  className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs flex-col items-center justify-center rounded-md bg-[#001f3f] z-50 shadow-xl px-4 py-2"
+                  className="absolute -top-16 -left-1/2 translate-x-1/2 flex text-xs flex-col items-center justify-center rounded-md bg-primary z-50 shadow-xl px-4 py-2"
                 >
-                  {/* CHANGE 2: Gradients updated to Cyan (#00c2cb) and Blue */}
-                  <div className="absolute inset-x-10 z-30 w-[20%] -bottom-px bg-gradient-to-r from-transparent via-[#00c2cb] to-transparent h-px " />
+                  <div className="absolute inset-x-10 z-30 w-[20%] -bottom-px bg-gradient-to-r from-transparent via-brand to-transparent h-px " />
                   <div className="absolute left-10 w-[40%] z-30 -bottom-px bg-gradient-to-r from-transparent via-blue-500 to-transparent h-px " />
                   
                   <div className="font-bold text-white relative z-30 text-base">
                     {`${item.firstname} ${item.lastname}`}
                   </div>
-                  {/* CHANGE 3: Changed text-white to text-gray-300 for hierarchy */}
                   <div className="text-gray-300 text-xs">{item.job}</div>
                 </motion.div>
               )}
@@ -131,7 +128,6 @@ export const AnimatedTooltip = ({
                 width={100}
                 src={imageSrc}
                 alt={item.image?.alternativeText || "Team member"}
-                // CHANGE 4: Added border-[#001f3f] to separate images cleanly on dark backgrounds
                 className={avatarClassName}
               />
             ) : (
