@@ -53,14 +53,14 @@ export default async function PatientDashboard() {
             {data.appointments.length > 0 ? (
               <div className="divide-y divide-border">
                 {data.appointments.map((apt: any) => (
-                  <div key={apt.id} className="px-4 py-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-primary">{apt.title}</p>
+                  <div key={apt.id} className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-medium text-primary">{apt.title}</p>
                       <p className="text-xs text-neutral-500">
                         {new Date(apt.date).toLocaleDateString()} at {apt.time}
                       </p>
                     </div>
-                    <span className="text-xs font-medium text-brand bg-brand/10 px-2 py-1 rounded-lg">
+                    <span className="shrink-0 text-xs font-medium text-brand bg-brand/10 px-2 py-1 rounded-lg">
                       {apt.status}
                     </span>
                   </div>

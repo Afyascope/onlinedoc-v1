@@ -168,15 +168,15 @@ export function PatientAppointmentsClient({ appointments: initial }: { appointme
                 </form>
               )}
               {upcoming.map((a) => (
-                <div key={a.id} className="flex items-center justify-between p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
-                  <div>
-                    <p className="text-sm font-semibold text-primary">{a.title}</p>
+                <div key={a.id} className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold text-primary">{a.title}</p>
                     <p className="text-xs text-neutral-500 mt-0.5">
                       {format(new Date(a.date), "MMM d, yyyy")}
                       {a.time && ` at ${a.time.slice(0, 5)}`}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
                     {a.status}
                   </span>
                 </div>
@@ -194,15 +194,15 @@ export function PatientAppointmentsClient({ appointments: initial }: { appointme
           ) : (
             <div className="space-y-3">
               {past.map((a) => (
-                <div key={a.id} className="flex items-center justify-between p-4 rounded-xl border border-border">
-                  <div>
-                    <p className="text-sm font-semibold text-primary">{a.title}</p>
+                <div key={a.id} className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold text-primary">{a.title}</p>
                     <p className="text-xs text-neutral-500 mt-0.5">
                       {format(new Date(a.date), "MMM d, yyyy")}
                       {a.time && ` at ${a.time.slice(0, 5)}`}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
                     {a.status}
                   </span>
                 </div>

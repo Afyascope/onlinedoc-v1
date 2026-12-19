@@ -27,10 +27,10 @@ export function PatientConsultationsList({ consultations }: { consultations: Con
             <a
               key={c.id}
               href={`/dashboard/patient/consultations/${c.id}`}
-              className="flex items-center justify-between px-4 py-3 hover:bg-neutral-50 transition-colors"
+              className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-neutral-50 transition-colors"
             >
-              <div>
-                <p className="text-sm font-medium text-primary">{c.title}</p>
+              <div className="min-w-0">
+                <p className="break-words text-sm font-medium text-primary">{c.title}</p>
                 <p className="text-xs text-neutral-500">{new Date(c.createdAt).toLocaleDateString()}</p>
               </div>
               <ConsultationStatusBadge status={c.status as any} />

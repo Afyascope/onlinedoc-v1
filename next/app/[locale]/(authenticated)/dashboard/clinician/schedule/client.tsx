@@ -61,17 +61,17 @@ export function ClinicianScheduleClient({ appointments: list }: { appointments: 
           ) : (
             <div className="space-y-3">
               {todayAppointments.map((a) => (
-                <div key={a.id} className="flex items-center justify-between p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="text-center">
+                <div key={a.id} className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className="text-center shrink-0">
                       <p className="text-lg font-bold text-primary">{a.time ? a.time.slice(0, 5) : "--"}</p>
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-primary">{a.title}</p>
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-primary">{a.title}</p>
                       <p className="text-xs text-neutral-500 mt-0.5 capitalize">{a.type.replace("_", " ")}</p>
                     </div>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
                     {a.status}
                   </span>
                 </div>
@@ -89,15 +89,15 @@ export function ClinicianScheduleClient({ appointments: list }: { appointments: 
           ) : (
             <div className="space-y-3">
               {upcoming.map((a) => (
-                <div key={a.id} className="flex items-center justify-between p-4 rounded-xl border border-border">
-                  <div>
-                    <p className="text-sm font-semibold text-primary">{a.title}</p>
+                <div key={a.id} className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold text-primary">{a.title}</p>
                     <p className="text-xs text-neutral-500 mt-0.5">
                       {format(new Date(a.date), "MMM d, yyyy")}
                       {a.time && ` at ${a.time.slice(0, 5)}`}
                     </p>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
+                  <span className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[a.status] || "bg-neutral-100 text-neutral-600"}`}>
                     {a.status}
                   </span>
                 </div>

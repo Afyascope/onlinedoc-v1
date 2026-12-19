@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "next-view-transitions";
+import { usePathname } from "next/navigation";
 import { IoIosMenu, IoIosClose } from "react-icons/io";
 import { Button } from "@/components/elements/button";
 import { Logo } from "@/components/logo";
@@ -28,8 +30,13 @@ export const MobileNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale }
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
   const copy = getPublicUiCopy(locale).common;
   const closeMenu = useCallback(() => setOpen(false), []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -86,19 +93,20 @@ export const MobileNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale }
         aria-label={open ? copy.closeMenu : copy.openMenu}
         aria-expanded={open}
         aria-controls="mobile-navigation-menu"
+        aria-haspopup="dialog"
         className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
       >
         <IoIosMenu aria-hidden="true" className="h-6 w-6" />
       </button>
 
-      {open ? (
+      {open && typeof document !== "undefined" ? createPortal(
         <div
           id="mobile-navigation-menu"
           ref={panelRef}
           role="dialog"
           aria-modal="true"
           aria-label={copy.mobileNavigationLabel}
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-surface px-5 pb-8 pt-5"
+          className="fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-surface px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]"
         >
           <div className="flex items-center justify-between gap-3">
             <Logo locale={locale} image={logo?.image} />
@@ -172,7 +180,8 @@ export const MobileNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale }
               </Button>
             ))}
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   );
