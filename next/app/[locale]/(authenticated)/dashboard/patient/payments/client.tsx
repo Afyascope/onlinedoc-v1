@@ -75,15 +75,15 @@ export function PatientPaymentsClient({ payments: list }: { payments: Payment[] 
           ) : (
             <div className="space-y-3">
               {list.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
-                  <div>
-                    <p className="text-sm font-semibold text-primary">{p.description || "Payment"}</p>
+                <div key={p.id} className="flex items-center justify-between gap-3 p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold text-primary">{p.description || "Payment"}</p>
                     <p className="text-xs text-neutral-500 mt-0.5">
                       {p.invoiceNumber && `${p.invoiceNumber} · `}
                       {format(new Date(p.createdAt), "MMM d, yyyy")}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="shrink-0 text-right">
                     <p className="text-sm font-bold text-primary">
                       KES {Number(p.amount).toFixed(2)}
                     </p>

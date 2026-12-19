@@ -42,7 +42,7 @@ export function ClinicianPatientsClient({ patients }: { patients: Patient[] }) {
                 placeholder="Search patients..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-3 py-1.5 text-sm border border-border rounded-lg bg-white text-primary focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all w-48"
+                className="pl-9 pr-3 py-1.5 text-sm border border-border rounded-lg bg-white text-primary focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all w-48 max-w-full"
               />
             </div>
           }
@@ -57,26 +57,26 @@ export function ClinicianPatientsClient({ patients }: { patients: Patient[] }) {
           ) : (
             <div className="space-y-3">
               {filtered.map((p) => (
-                <div key={p.id} className="flex items-center justify-between p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-brand font-semibold text-sm">
+                <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-brand/10 flex items-center justify-center text-brand font-semibold text-sm">
                       {p.name.charAt(0).toUpperCase()}
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-primary">{p.name}</p>
-                      <div className="flex items-center gap-3 mt-0.5">
-                        <span className="flex items-center gap-1 text-xs text-neutral-500">
-                          <IconMail size={12} />
-                          {p.email}
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-primary">{p.name}</p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                        <span className="flex min-w-0 items-center gap-1 text-xs text-neutral-500">
+                          <IconMail size={12} className="shrink-0" />
+                          <span className="break-all">{p.email}</span>
                         </span>
                         <span className="flex items-center gap-1 text-xs text-neutral-400">
-                          <IconCalendarDue size={12} />
+                          <IconCalendarDue size={12} className="shrink-0" />
                           {format(new Date(p.createdAt), "MMM d, yyyy")}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <button className="px-3 py-1.5 text-xs font-medium text-brand bg-brand/5 hover:bg-brand/10 rounded-lg transition-colors">
+                  <button className="shrink-0 px-3 py-1.5 text-xs font-medium text-brand bg-brand/5 hover:bg-brand/10 rounded-lg transition-colors">
                     View
                   </button>
                 </div>

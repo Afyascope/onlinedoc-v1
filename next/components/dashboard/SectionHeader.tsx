@@ -9,14 +9,14 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ title, description, action, className }: SectionHeaderProps) {
   return (
-    <div className={cn("flex items-start justify-between gap-4 mb-4", className)}>
-      <div>
+    <div className={cn("flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-4", className)}>
+      <div className="min-w-0">
         <h2 className="text-lg font-bold text-primary font-primary">{title}</h2>
         {description && (
           <p className="text-sm text-neutral-500 font-secondary mt-0.5">{description}</p>
         )}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="shrink-0 max-w-full">{action}</div>}
     </div>
   );
 }

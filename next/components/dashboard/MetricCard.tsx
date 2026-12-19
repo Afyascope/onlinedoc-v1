@@ -16,10 +16,10 @@ export function MetricCard({ title, value, icon, description, trend, className }
       "hover:shadow-md hover:border-brand/20",
       className
     )}>
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-neutral-500 font-secondary">{title}</p>
-          <p className="text-3xl font-bold text-primary font-primary tracking-tight">{value}</p>
+          <p className="break-words text-3xl font-bold text-primary font-primary tracking-tight">{value}</p>
           {description && (
             <p className="text-xs text-neutral-400 font-secondary">{description}</p>
           )}

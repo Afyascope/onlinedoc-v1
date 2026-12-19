@@ -39,7 +39,7 @@ export function DashboardHeader({ title, description }: DashboardHeaderProps) {
           <p className="text-neutral-500 mt-1 text-sm font-secondary">{description}</p>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 self-end sm:self-auto">
         <NotificationBell />
         <div className="relative" ref={menuRef}>
         <button

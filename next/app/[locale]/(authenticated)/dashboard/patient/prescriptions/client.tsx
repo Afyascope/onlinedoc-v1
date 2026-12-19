@@ -64,16 +64,16 @@ export function PatientPrescriptionsClient({ prescriptions: list }: { prescripti
                 });
                 return (
                 <div key={p.id} className="p-4 rounded-xl border border-border hover:border-brand/20 transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-primary">{display.heading}</p>
-                      <p className="text-xs text-neutral-500 mt-0.5">{display.instruction ?? "Dosage instructions not recorded."}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-primary">{display.heading}</p>
+                      <p className="break-words text-xs text-neutral-500 mt-0.5">{display.instruction ?? "Dosage instructions not recorded."}</p>
                     </div>
-                    <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[p.status]}`}>
+                    <span className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[p.status]}`}>
                       {p.status}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mt-3 pt-3 border-t border-border">
                     <p className="text-xs text-neutral-400">
                       {format(new Date(p.startDate), "MMM d, yyyy")}
                       {p.endDate && ` - ${format(new Date(p.endDate), "MMM d, yyyy")}`}
@@ -116,12 +116,12 @@ export function PatientPrescriptionsClient({ prescriptions: list }: { prescripti
                 });
                 return (
                 <div key={p.id} className="p-4 rounded-xl border border-border">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-sm font-semibold text-primary">{display.heading}</p>
-                      <p className="text-xs text-neutral-500 mt-0.5">{display.instruction ?? "Dosage instructions not recorded."}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-primary">{display.heading}</p>
+                      <p className="break-words text-xs text-neutral-500 mt-0.5">{display.instruction ?? "Dosage instructions not recorded."}</p>
                     </div>
-                    <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[p.status] || "bg-neutral-100 text-neutral-600"}`}>
+                    <span className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium ${statusColors[p.status] || "bg-neutral-100 text-neutral-600"}`}>
                       {p.status}
                     </span>
                   </div>
