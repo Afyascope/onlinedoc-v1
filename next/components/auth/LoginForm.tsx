@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
-import { Container } from "@/components/container";
 import { Link } from "next-view-transitions";
 import { getDashboardPath } from "@/lib/clinician-status";
 import { safeAuthRedirect } from "@/lib/auth-redirect.mjs";
 import { getLocaleFromPathname, localizedPath } from "@/lib/locale-path.mjs";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 
 export function LoginForm() {
   const router = useRouter();
@@ -51,100 +51,122 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
-      <Container className="max-w-md w-full">
-        <div className="bg-white border border-border rounded-2xl p-8 shadow-sm">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-primary font-primary">
-              Welcome back
-            </h1>
-            <p className="text-neutral-600 mt-2 text-sm font-secondary">
-              Sign in to your OnlineDoc account
-            </p>
-            {verified && <p className="mt-3 rounded-xl bg-info-bg px-3 py-2 text-sm text-primary">Email verified successfully.</p>}
-          </div>
+    <div className="od-auth-card relative overflow-hidden rounded-2xl border border-[var(--od-border)] bg-[var(--od-surface)] p-6 shadow-[0_1px_2px_rgba(15,42,67,0.04),0_16px_40px_-24px_rgba(15,42,67,0.22)] sm:p-8">
+      <div className="mb-6">
+        <h1 className="text-[32px] font-semibold leading-[44px] tracking-[-0.03em] text-[var(--od-primary)]">
+          Welcome back
+        </h1>
+        <p className="mt-1 text-sm leading-[22px] text-[var(--od-muted)]">
+          Sign in to your OnlineDoc account
+        </p>
+      </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-primary mb-1">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-white border border-border text-primary placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand transition-all text-sm"
-                placeholder="you@example.com"
-                autoComplete="email"
-              />
-            </div>
+      {verified && (
+        <p
+          role="status"
+          className="mb-5 rounded-[10px] border border-[var(--od-brand)]/40 bg-[var(--od-brand)]/10 px-3.5 py-3 text-sm leading-[22px] text-[var(--od-primary)]"
+        >
+          Email verified successfully.
+        </p>
+      )}
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-primary mb-1">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-white border border-border text-primary placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand transition-all text-sm"
-                placeholder="Enter your password"
-                autoComplete="current-password"
-              />
-            </div>
-
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-brand focus:ring-brand"
-                />
-                <span className="text-sm text-neutral-600 font-secondary">Remember me</span>
-              </label>
-              <Link
-                href={localizedPath(locale, "/forgot-password")}
-                className="text-sm text-brand hover:text-brand-hover font-medium"
-              >
-                Forgot password?
-              </Link>
-            </div>
-
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-3">
-                <p className="text-red-600 text-sm font-secondary">{error}</p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-brand text-white font-bold h-12 rounded-xl hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm flex items-center justify-center gap-2"
-            >
-              {isLoading ? (
-                <>
-                  <span className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                "Sign in"
-              )}
-            </button>
-          </form>
-
-          <p className="text-center text-sm text-neutral-600 mt-6 font-secondary">
-            Don&apos;t have an account?{" "}
-            <Link href={registerHref} className="text-brand hover:text-brand-hover font-medium">
-              Create one
-            </Link>
-          </p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-1.5 block text-sm font-medium leading-[22px] text-[var(--od-text)]"
+          >
+            Email address
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="od-auth-input h-11 w-full rounded-[10px] border border-[var(--od-border)] bg-[var(--od-surface)] px-3.5 text-sm leading-[22px] text-[var(--od-text)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--od-muted)]/70 focus:border-[var(--od-brand-hover)] focus:ring-2 focus:ring-[var(--od-brand)]/25"
+            placeholder="you@example.com"
+            autoComplete="email"
+          />
         </div>
-      </Container>
+
+        <div>
+          <label
+            htmlFor="password"
+            className="mb-1.5 block text-sm font-medium leading-[22px] text-[var(--od-text)]"
+          >
+            Password
+          </label>
+          <PasswordInput
+            id="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
+            autoComplete="current-password"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <label
+            htmlFor="remember-me"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2.5"
+          >
+            <input
+              id="remember-me"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="h-[18px] w-[18px] rounded-[4px] border border-[var(--od-border)] accent-[var(--od-brand-hover)] focus-visible:ring-2 focus-visible:ring-[var(--od-brand-hover)] focus-visible:ring-offset-2"
+            />
+            <span className="text-sm leading-[22px] text-[var(--od-muted)]">Remember me</span>
+          </label>
+          <Link
+            href={localizedPath(locale, "/forgot-password")}
+            className="inline-flex min-h-11 items-center text-sm font-medium leading-[22px] text-[var(--od-primary)] underline decoration-[var(--od-brand)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--od-primary-hover)] hover:decoration-[var(--od-brand-hover)]"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-[10px] border border-[var(--od-error)]/30 bg-[#FEF2F2] px-3.5 py-3"
+          >
+            <p className="break-words text-sm leading-[22px] text-[var(--od-error-text)]">{error}</p>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          aria-busy={isLoading}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--od-primary)] px-5 text-sm font-semibold leading-[22px] text-white transition-colors hover:bg-[var(--od-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--od-brand-hover)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isLoading ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+              />
+              Signing in...
+            </>
+          ) : (
+            "Sign in"
+          )}
+        </button>
+      </form>
+
+      <p className="mt-6 border-t border-[var(--od-border)] pt-5 text-center text-sm leading-[22px] text-[var(--od-muted)]">
+        Don&apos;t have an account?{" "}
+        <Link
+          href={registerHref}
+          className="font-medium text-[var(--od-primary)] underline decoration-[var(--od-brand)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--od-primary-hover)] hover:decoration-[var(--od-brand-hover)]"
+        >
+          Create one
+        </Link>
+      </p>
     </div>
   );
 }

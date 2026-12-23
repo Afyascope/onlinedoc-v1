@@ -1,0 +1,45 @@
+/* Auth surface tokens scoped to the authentication shell only. */
+.od-auth {
+  --od-primary: #0F2A43;
+  --od-primary-hover: #133453;
+  --od-brand: #0F766E;
+  --od-brand-hover: #0B5F59;
+  --od-bg: #F8FAFC;
+  --od-surface: #FFFFFF;
+  --od-border: #E2E8F0;
+  --od-text: #111827;
+  --od-muted: #64748B;
+  --od-error: #E33935;
+  --od-error-text: #B91C1C;
+
+  color: var(--od-text);
+  font-family: var(--font-geist-sans), "Geist Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+.od-auth :where(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+  font-family: inherit;
+}
+
+.od-auth :focus-visible {
+  outline-color: var(--od-brand-hover);
+}
+
+/* Keep the card top rule purely presentational. */
+.od-auth-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--od-brand);
+}
+
+.od-auth-input:-webkit-autofill,
+.od-auth-input:-webkit-autofill:hover,
+.od-auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--od-text);
+  box-shadow: 0 0 0 1000px var(--od-surface) inset;
+  transition: background-color 9999s ease-out 0s;
+}

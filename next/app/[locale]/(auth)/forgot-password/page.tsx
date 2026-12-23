@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Container } from "@/components/container";
 import { Link } from "next-view-transitions";
 
 export default function ForgotPasswordPage() {
@@ -31,73 +30,88 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
-      <Container className="max-w-md w-full">
-        <div className="bg-white border border-border rounded-2xl p-8 shadow-sm">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-primary font-primary">
-              Forgot password
-            </h1>
-            <p className="text-neutral-600 mt-2 text-sm font-secondary">
-              Enter your email and we&apos;ll send you a reset link.
-            </p>
+    <div className="od-auth-card relative overflow-hidden rounded-2xl border border-[var(--od-border)] bg-[var(--od-surface)] p-6 shadow-[0_1px_2px_rgba(15,42,67,0.04),0_16px_40px_-24px_rgba(15,42,67,0.22)] sm:p-8">
+      <div className="mb-6">
+        <h1 className="text-[32px] font-semibold leading-[44px] tracking-[-0.03em] text-[var(--od-primary)]">
+          Forgot password
+        </h1>
+        <p className="mt-1 text-sm leading-[22px] text-[var(--od-muted)]">
+          Enter your email and we&apos;ll send you a reset link.
+        </p>
+      </div>
+
+      {sent ? (
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--od-brand)]/50 bg-[var(--od-brand)]/10">
+            <svg
+              aria-hidden="true"
+              className="h-6 w-6 text-[var(--od-brand-hover)]"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p className="text-sm leading-[22px] text-[var(--od-muted)]">
+            Check your email. We sent a reset link to{" "}
+            <strong className="font-semibold text-[var(--od-primary)]">{email}</strong>.
+          </p>
+          <Link
+            href="/login"
+            className="mt-5 inline-flex min-h-11 items-center text-sm font-medium leading-[22px] text-[var(--od-primary)] underline decoration-[var(--od-brand)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--od-primary-hover)] hover:decoration-[var(--od-brand-hover)]"
+          >
+            Back to login
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="email"
+              className="mb-1.5 block text-sm font-medium leading-[22px] text-[var(--od-text)]"
+            >
+              Email address
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="od-auth-input h-11 w-full rounded-[10px] border border-[var(--od-border)] bg-[var(--od-surface)] px-3.5 text-sm leading-[22px] text-[var(--od-text)] outline-none transition-[border-color,box-shadow] placeholder:text-[var(--od-muted)]/70 focus:border-[var(--od-brand-hover)] focus:ring-2 focus:ring-[var(--od-brand)]/25"
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
           </div>
 
-          {sent ? (
-            <div className="text-center">
-              <div className="h-12 w-12 rounded-full bg-info-bg border border-brand flex items-center justify-center mx-auto mb-4">
-                <svg className="h-6 w-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <p className="text-neutral-700 font-secondary text-sm">
-                Check your email. We sent a reset link to <strong>{email}</strong>.
-              </p>
-              <Link
-                href="/login"
-                className="text-brand hover:text-brand-hover text-sm font-medium mt-4 inline-block"
-              >
-                Back to login
-              </Link>
+          {error && (
+            <div
+              role="alert"
+              className="rounded-[10px] border border-[var(--od-error)]/30 bg-[#FEF2F2] px-3.5 py-3"
+            >
+              <p className="break-words text-sm leading-[22px] text-[var(--od-error-text)]">{error}</p>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-primary mb-1">
-                  Email address
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white border border-border text-primary placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand transition-all text-sm"
-                  placeholder="you@example.com"
-                />
-              </div>
-
-              {error && (
-                <p className="text-red-500 text-sm font-secondary">{error}</p>
-              )}
-
-              <button
-                type="submit"
-                className="w-full bg-brand text-white font-bold h-12 rounded-xl hover:bg-brand-hover transition-all text-sm"
-              >
-                Send reset link
-              </button>
-
-              <p className="text-center text-sm text-neutral-600 font-secondary">
-                Remember your password?{" "}
-                <Link href="/login" className="text-brand hover:text-brand-hover font-medium">
-                  Sign in
-                </Link>
-              </p>
-            </form>
           )}
-        </div>
-      </Container>
+
+          <button
+            type="submit"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--od-primary)] px-5 text-sm font-semibold leading-[22px] text-white transition-colors hover:bg-[var(--od-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--od-brand-hover)] focus-visible:ring-offset-2"
+          >
+            Send reset link
+          </button>
+
+          <p className="border-t border-[var(--od-border)] pt-5 text-center text-sm leading-[22px] text-[var(--od-muted)]">
+            Remember your password?{" "}
+            <Link
+              href="/login"
+              className="font-medium text-[var(--od-primary)] underline decoration-[var(--od-brand)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--od-primary-hover)] hover:decoration-[var(--od-brand-hover)]"
+            >
+              Sign in
+            </Link>
+          </p>
+        </form>
+      )}
     </div>
   );
 }
