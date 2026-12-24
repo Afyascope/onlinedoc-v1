@@ -9,7 +9,7 @@ test("homepage and non-homepage hero share safe CMS media without fake clinician
   const hero = await source("components/dynamic-zone/hero.tsx");
 
   assert.match(hero, /if \(isHomepageHero\)/);
-  assert.match(hero, /getSafeImageSrc\(backgroundImage\?\.url\)/);
+  assert.match(hero, /<MediaImage[\s\S]*?src=\{backgroundImage\.url\}/);
   assert.match(hero, /localizedPath\(locale, cta\.URL\)/);
   assert.doesNotMatch(hero, /Dr\.\s*Amara Okoye|sore throat|bg-\[#E0FCFF\]|Need medical advice\?/);
 });
@@ -40,7 +40,7 @@ test("testimonials, launches and brands use server-rendered editorial sections w
   assert.match(testimonials, /<figure/);
   assert.match(testimonials, /<blockquote/);
   assert.match(testimonials, /<figcaption/);
-  assert.match(testimonials, /safeImageSrc\(user\?\.image\?\.url\)/);
+  assert.match(testimonials, /<MediaImage[\s\S]*?src=\{user\.image\.url\}/);
 
   assert.doesNotMatch(launches, /StickyScroll|useScroll|useMotionValueEvent|IconRocket|backgrounds/);
   assert.match(launches, /<ol/);
@@ -48,7 +48,7 @@ test("testimonials, launches and brands use server-rendered editorial sections w
 
   assert.doesNotMatch(brands, /AnimatePresence|useMemo|useEffect|setTimeout|setLogos|activeLogoSet/);
   assert.doesNotMatch(brands, /strapiImage\(logo\.image\.url\)/);
-  assert.match(brands, /safeImageSrc\(logo\?\.image\?\.url\)/);
+  assert.match(brands, /<MediaImage[\s\S]*?src=\{logo\.image\?\.url\}/);
   assert.match(brands, /<ul/);
 });
 

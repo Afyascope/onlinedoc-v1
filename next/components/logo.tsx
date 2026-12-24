@@ -1,13 +1,10 @@
 import React from "react";
 import { Link } from "next-view-transitions";
-import { BlurImage } from "./blur-image";
-import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "./ui/media-image";
 import { Image } from "@/types/types";
 import { cn } from "@/lib/utils";
 
 export const Logo = ({ image, locale, className }: { image?: Image; locale?: string; className?: string }) => {
-  const imageUrl = image?.url ? strapiImage(image.url) : null;
-
   return (
     <Link
       href={`/${locale || "en"}`}
@@ -17,14 +14,15 @@ export const Logo = ({ image, locale, className }: { image?: Image; locale?: str
         className,
       )}
     >
-      {imageUrl ? (
-        <BlurImage
-          src={imageUrl}
+      {image?.url ? (
+        <MediaImage
+          src={image.url}
           alt=""
-          width={image?.width ?? 200}
-          height={image?.height ?? 200}
+          sizes="48px"
           unoptimized
-          className="h-10 w-10 shrink-0 rounded-xl object-contain sm:h-12 sm:w-12"
+          fallback={null}
+          className="h-10 w-10 shrink-0 rounded-xl sm:h-12 sm:w-12"
+          imageClassName="object-contain"
         />
       ) : null}
       <span className="font-primary text-base font-extrabold leading-none md:text-lg lg:text-xl">

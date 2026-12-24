@@ -7,11 +7,10 @@ import {
   ModalFooter,
   ModalTrigger,
 } from "../ui/animated-modal";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import { useCart } from "@/context/cart-context";
 import { formatNumber } from "@/lib/utils";
 import { IconTrash } from "@tabler/icons-react";
-import { strapiImage } from "@/lib/strapi/strapiImage";
 import { detectMediaKind } from "@/lib/strapi/media";
 
 export default function AddToCartModal({ onClick }: { onClick: () => void }) {
@@ -40,12 +39,12 @@ export default function AddToCartModal({ onClick }: { onClick: () => void }) {
               >
                 <div className="flex items-center gap-4">
                   {detectMediaKind(item.product.images?.[0]) === "image" && item.product.images?.[0]?.url ? (
-                    <Image
-                      src={strapiImage(item.product.images[0].url)}
+                    <MediaImage
+                      src={item.product.images[0].url}
                       alt={item.product.name}
-                      width={60}
-                      height={60}
-                      className="rounded-lg hidden md:block"
+                      sizes="60px"
+                      className="hidden h-[60px] w-[60px] shrink-0 rounded-lg md:block"
+                      imageClassName="object-cover"
                     />
                   ) : (
                     <div className="rounded-lg hidden md:block w-[60px] h-[60px] bg-neutral-200" />

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { IconFileText, IconPhoto } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "@/components/ui/media-image";
 import { detectMediaKind, mediaLabel } from "@/lib/strapi/media";
 
 interface ArticleMediaProps {
@@ -32,21 +32,26 @@ export function ArticleMedia({
   const kind = detectMediaKind(media);
   const url = media?.url;
 
+  if (kind === "image" && url) {
+    return (
+      <MediaImage
+        src={url}
+        alt={alt || media?.alternativeText || ""}
+        sizes={sizes ?? "100vw"}
+        priority={priority}
+        fallbackIconSize={iconSize}
+        className={cn("bg-neutral-100", className)}
+        imageClassName={cn(
+          "transition-transform duration-500 group-hover:scale-105",
+          objectFit === "cover" ? "object-cover" : "object-contain"
+        )}
+      />
+    );
+  }
+
   return (
     <div className={cn("relative overflow-hidden bg-neutral-100", className)}>
-      {kind === "image" && url ? (
-        <Image
-          src={strapiImage(url)}
-          alt={alt || media?.alternativeText || ""}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className={cn(
-            "transition-transform duration-500 group-hover:scale-105",
-            objectFit === "cover" ? "object-cover" : "object-contain"
-          )}
-        />
-      ) : kind === "video" && url ? (
+      {kind === "video" && url ? (
         <video
           src={strapiImage(url)}
           controls

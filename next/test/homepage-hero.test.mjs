@@ -19,8 +19,8 @@ test("homepage hero renders a safe optimized Strapi image or its gradient fallba
   const hero = await source("components/dynamic-zone/hero.tsx");
   const deepPopulate = await source("../strapi/src/middlewares/deepPopulate.ts");
 
-  assert.match(hero, /getSafeImageSrc\(backgroundImage\?\.url\)/);
-  assert.match(hero, /<Image[\s\S]*?fill[\s\S]*?priority[\s\S]*?sizes="100vw"/);
+  assert.match(hero, /<MediaImage[\s\S]*?src=\{backgroundImage\.url\}[\s\S]*?priority[\s\S]*?sizes="100vw"/);
+  assert.match(hero, /fallback=\{null\}/);
   assert.match(hero, /alternativeText\?\.trim\(\) \|\| ""/);
   assert.match(hero, /bg-gradient-to-br from-\[#0F2A43\][\s\S]*?to-\[#0f766e\]/);
   assert.match(deepPopulate, /case 'media':[\s\S]*?acc\[attributeName\] = \{ populate: "\*" \}/);

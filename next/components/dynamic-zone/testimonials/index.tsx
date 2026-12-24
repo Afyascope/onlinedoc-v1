@@ -1,6 +1,5 @@
-import Image from "next/image";
 import { Container } from "../../container";
-import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "@/components/ui/media-image";
 
 type TestimonialUser = {
   firstname?: string;
@@ -17,16 +16,6 @@ type TestimonialItem = {
   text?: string;
   user?: TestimonialUser | null;
 };
-
-function safeImageSrc(url?: string): string | null {
-  if (!url) return null;
-  try {
-    const resolved = strapiImage(url);
-    return /^https?:\/\//i.test(resolved) ? resolved : null;
-  } catch {
-    return null;
-  }
-}
 
 export const Testimonials = ({
   heading,
@@ -66,7 +55,6 @@ export const Testimonials = ({
             {items.map((item, index) => {
               const user = item.user;
               const fullName = [user?.firstname, user?.lastname].filter(Boolean).join(" ").trim();
-              const imageSrc = safeImageSrc(user?.image?.url);
               const initials = [user?.firstname, user?.lastname]
                 .filter(Boolean)
                 .map((part) => part!.trim().charAt(0).toUpperCase())
@@ -80,15 +68,25 @@ export const Testimonials = ({
                   <blockquote className="font-secondary text-base leading-relaxed text-neutral-700">
                     <p>{item.text}</p>
                   </blockquote>
-                  {(fullName || user?.job || imageSrc) && (
+                  {(fullName || user?.job || user?.image?.url) && (
                     <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
-                      {imageSrc ? (
-                        <Image
-                          src={imageSrc}
-                          alt={user?.image?.alternativeText?.trim() || fullName || ""}
-                          width={44}
-                          height={44}
-                          className="h-11 w-11 shrink-0 rounded-full object-cover"
+                      {user?.image?.url ? (
+                        <MediaImage
+                          src={user.image.url}
+                          alt={user.image.alternativeText?.trim() || fullName || ""}
+                          sizes="44px"
+                          className="h-11 w-11 shrink-0 rounded-full bg-brand-50"
+                          imageClassName="object-cover"
+                          fallback={
+                            initials ? (
+                              <span
+                                aria-hidden="true"
+                                className="inline-flex h-full w-full items-center justify-center rounded-full bg-brand-50 font-primary text-sm font-semibold text-brand"
+                              >
+                                {initials}
+                              </span>
+                            ) : undefined
+                          }
                         />
                       ) : initials ? (
                         <span

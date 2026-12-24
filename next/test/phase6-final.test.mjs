@@ -32,11 +32,11 @@ test("auth layout localizes legal links and keeps the locale-aware home path", a
   assert.match(ui, /privacyPolicy: "Sera ya Faragha"/);
 });
 
-test("upload previews use next/image and expose a labeled remove action", async () => {
+test("upload previews use the shared media image and expose a labeled remove action", async () => {
   const uploader = await source("components/upload/FileUploader.tsx");
 
-  assert.match(uploader, /import Image from "next\/image"/);
-  assert.match(uploader, /<Image[\s\S]*?unoptimized/);
+  assert.match(uploader, /import \{ MediaImage \} from "@\/components\/ui\/media-image"/);
+  assert.match(uploader, /<MediaImage[\s\S]*?unoptimized/);
   assert.match(uploader, /aria-label=\{`Remove \$\{f\.fileName\}`\}/);
   assert.match(uploader, /focus-visible:opacity-100/);
 });

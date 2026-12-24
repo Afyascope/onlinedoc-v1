@@ -5,7 +5,7 @@ import { SingleProduct } from "@/components/products/single-product";
 import DynamicZoneManager from '@/components/dynamic-zone/manager'
 import { absoluteUrl, OPEN_GRAPH_LOCALE } from "@/lib/seo/alternates";
 import { parseMetaRobots } from "@/lib/shared/metadata";
-import { strapiImage } from "@/lib/strapi/strapiImage";
+import { absoluteMediaUrl } from "@/lib/media/absolute-media-url";
 import { ProductSchema, BreadcrumbSchema } from "@/components/seo/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 
@@ -31,7 +31,7 @@ export async function generateMetadata({
   // prefix, so it is canonicalized to the default-locale URL with no hreflang.
   const canonical = absoluteUrl(`/en/products/${params.slug}`);
   const imageSource = pageData?.seo?.metaImage?.url || pageData?.images?.[0]?.url;
-  const imageUrl = imageSource ? strapiImage(imageSource) : absoluteUrl("/og-default.png");
+  const imageUrl = absoluteMediaUrl(imageSource) || absoluteUrl("/og-default.png");
   const description =
     pageData?.seo?.metaDescription ||
     pageData?.description ||
@@ -101,7 +101,7 @@ export default async function SingleProductPage({
         name={product.name}
         description={productSeo?.metaDescription || product.description || ""}
         url={absoluteUrl(`/en/products/${params.slug}`)}
-        imageUrl={productImage ? strapiImage(productImage) : undefined}
+        imageUrl={absoluteMediaUrl(productImage)}
         sku={product.slug}
         price={product.price}
         priceCurrency="KES"

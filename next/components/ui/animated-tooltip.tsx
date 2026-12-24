@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import React, { useEffect, useRef, useState } from "react";
 import {
   motion,
@@ -34,9 +34,6 @@ function resolveImageSrc(image?: AnimatedTooltipImage | null): string | null {
     return null;
   }
 }
-
-const avatarClassName =
-  "object-cover !m-0 !p-0 object-top rounded-full h-14 w-14 border-2 group-hover:scale-105 group-hover:z-30 border-primary relative transition duration-500";
 
 export const AnimatedTooltip = ({
   items,
@@ -122,20 +119,26 @@ export const AnimatedTooltip = ({
               )}
             </AnimatePresence>
             {imageSrc ? (
-              <Image
-                onMouseMove={handleMouseMove}
-                height={100}
-                width={100}
-                src={imageSrc}
-                alt={item.image?.alternativeText || "Team member"}
-                className={avatarClassName}
-              />
+              <span onMouseMove={handleMouseMove} className="inline-flex">
+                <MediaImage
+                  src={imageSrc}
+                  alt={item.image?.alternativeText || "Team member"}
+                  sizes="56px"
+                  className="h-14 w-14 rounded-full border-2 border-primary transition duration-500 group-hover:z-30 group-hover:scale-105"
+                  imageClassName="object-cover object-top"
+                  fallback={
+                    <span className="flex h-full w-full items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
+                      <IconUser className="h-7 w-7" stroke={1.75} aria-hidden="true" />
+                    </span>
+                  }
+                />
+              </span>
             ) : (
               <div
                 onMouseMove={handleMouseMove}
                 role="img"
                 aria-label={item.image?.alternativeText || "Team member avatar"}
-                className={`${avatarClassName} flex items-center justify-center bg-neutral-100 text-neutral-500`}
+                className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-primary bg-neutral-100 text-neutral-500 transition duration-500 group-hover:z-30 group-hover:scale-105"
               >
                 <IconUser className="h-7 w-7" stroke={1.75} aria-hidden="true" />
               </div>

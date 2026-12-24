@@ -1,10 +1,10 @@
 "use client";
 import React, { useRef, useState } from "react";
 import { Product } from "@/types/types";
-import Image from "next/image";
 import { IconCheck, IconChevronLeft, IconChevronRight, IconFileText, IconPhoto, IconShoppingCart, IconVideo } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "@/components/ui/media-image";
 import { detectMediaKind, mediaLabel } from "@/lib/strapi/media";
 import { BuyButton } from "@/components/marketplace/BuyButton";
 import { PriceTag } from "@/components/marketplace/PriceTag";
@@ -83,14 +83,13 @@ export const SingleProduct = ({ product, locale }: { product: Product; locale: s
                 return (
                   <div key={"slide-" + index} className="w-full flex-shrink-0 snap-center flex justify-center items-center bg-white">
                     {kind === "image" && image?.url ? (
-                      <Image
-                        src={strapiImage(image.url)}
+                      <MediaImage
+                        src={image.url}
                         alt={alt}
-                        width={image.width || 1200}
-                        height={image.height || 1200}
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="h-auto w-auto max-h-[480px] max-w-full rounded-lg object-contain"
                         priority={index === 0}
+                        className="h-[320px] w-full sm:h-[400px] md:h-[480px]"
+                        imageClassName="object-contain"
                       />
                     ) : kind === "video" && image?.url ? (
                       <video
@@ -173,9 +172,12 @@ export const SingleProduct = ({ product, locale }: { product: Product; locale: s
                     aria-current={activeIndex === index ? "true" : undefined}
                   >
                     {kind === "image" && image?.url ? (
-                      <span
-                        className="block h-full w-full bg-cover bg-center bg-no-repeat"
-                        style={{ backgroundImage: `url(${strapiImage(image.url)})` }}
+                      <MediaImage
+                        src={image.url}
+                        alt=""
+                        sizes="64px"
+                        className="h-full w-full"
+                        imageClassName="object-cover"
                       />
                     ) : kind === "video" ? (
                       <span className="flex h-full w-full items-center justify-center bg-neutral-100 text-neutral-400">

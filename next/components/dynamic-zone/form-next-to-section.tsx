@@ -1,9 +1,8 @@
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from "@tabler/icons-react";
 import { Container } from "../container";
 import { ContactForm } from "../contact/contact-form";
 import { getPublicUiCopy } from "@/lib/i18n/public-ui";
-import { strapiImage } from "@/lib/strapi/strapiImage";
 
 type SocialLink = {
   title: string;
@@ -78,15 +77,6 @@ export function FormNextToSection({
                   ) : lower.includes("linkedin") ? (
                     <IconBrandLinkedin aria-hidden="true" className="h-5 w-5" />
                   ) : null;
-                let imageSrc: string | null = null;
-                if (social.image) {
-                  try {
-                    const resolved = strapiImage(social.image);
-                    if (/^https?:\/\//i.test(resolved)) imageSrc = resolved;
-                  } catch {
-                    imageSrc = null;
-                  }
-                }
                 const external = /^https?:\/\//i.test(social.href);
                 return (
                   <a
@@ -99,13 +89,13 @@ export function FormNextToSection({
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-neutral-600 transition-colors hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                   >
                     {icon ??
-                      (imageSrc ? (
-                        <Image
-                          src={imageSrc}
+                      (social.image ? (
+                        <MediaImage
+                          src={social.image}
                           alt={social.alternativeText}
-                          width={20}
-                          height={20}
-                          className="h-5 w-5 object-contain"
+                          sizes="20px"
+                          className="h-5 w-5"
+                          imageClassName="object-contain"
                         />
                       ) : (
                         <span className="font-secondary text-xs font-semibold">{social.title.slice(0, 2)}</span>

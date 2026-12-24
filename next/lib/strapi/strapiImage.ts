@@ -1,15 +1,5 @@
-import { unstable_noStore as noStore } from 'next/cache';
+import { resolveMediaUrl } from "../media/media-url";
 
 export function strapiImage(url: string): string {
-  noStore();
-  if (url.startsWith("/")) {
-    if (url.startsWith("/api/media/")) return url;
-
-    if (!process.env.NEXT_PUBLIC_API_URL && document?.location.host.endsWith(".strapidemo.com")) {
-      return `https://${document.location.host.replace("client-", "api-")}${url}`
-    }
-
-    return process.env.NEXT_PUBLIC_API_URL + url
-  }
-  return url
+  return resolveMediaUrl(url) ?? "";
 }

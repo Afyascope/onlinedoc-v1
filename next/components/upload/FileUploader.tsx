@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import Image from "next/image";
+import { MediaImage } from "@/components/ui/media-image";
 import { cn } from "@/lib/utils";
 import { IconUpload, IconX } from "@tabler/icons-react";
 
@@ -67,7 +67,14 @@ export function FileUploader({ onFilesChange, existing = [], accept = ".jpg,.jpe
           {files.map((f, i) => (
             <div key={i} className="relative group rounded-xl border border-border p-2 bg-white">
               {f.fileType.startsWith("image/") ? (
-                <Image src={f.fileUrl} alt={f.fileName} width={320} height={80} unoptimized className="h-20 w-full rounded-lg object-cover" />
+                <MediaImage
+                  src={f.fileUrl}
+                  alt={f.fileName}
+                  sizes="(max-width: 640px) 50vw, 240px"
+                  unoptimized
+                  className="h-20 w-full rounded-lg"
+                  imageClassName="object-cover"
+                />
               ) : (
                 <div className="w-full h-20 flex items-center justify-center rounded-lg bg-neutral-50 text-neutral-400 text-xs font-medium">
                   PDF

@@ -8,7 +8,7 @@ import { fetchCached } from "@/lib/strapi/fetchCached";
 import { BlocksRenderer as BetterBlocksRenderer } from "@qkix/better-blocks-react-renderer";
 import { generateMetadataObject } from '@/lib/shared/metadata';
 import { detailAlternates, absoluteUrl } from '@/lib/seo/alternates';
-import { strapiImage } from '@/lib/strapi/strapiImage';
+import { absoluteMediaUrl } from '@/lib/media/absolute-media-url';
 import { ArticleSchema, BreadcrumbSchema } from "@/components/seo/json-ld";
 
 import ClientSlugHandler from "../../ClientSlugHandler";
@@ -102,7 +102,7 @@ export default async function SingleArticlePage({
         title={seo?.metaTitle || article.title}
         description={seo?.metaDescription || article.description || ""}
         url={articleUrl}
-        imageUrl={imageSource ? strapiImage(imageSource) : undefined}
+        imageUrl={absoluteMediaUrl(imageSource)}
         datePublished={article.publishedAt}
         dateModified={article.updatedAt}
         inLanguage={params.locale}
