@@ -10,10 +10,14 @@ import crypto from "crypto";
 import { getPaymentProvider } from "@/lib/payments";
 import { completeConsultationPaymentByReference } from "@/lib/payments/complete-consultation";
 import { appUrl as configuredAppUrl, paystackCurrency } from "@/lib/config";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 async function getSession() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("Not authenticated");
+  if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
+    throw new Error("Complete your patient profile before using patient features");
+  }
   return session;
 }
 

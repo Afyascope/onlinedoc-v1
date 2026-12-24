@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Container } from "@/components/container";
 import { Link } from "next-view-transitions";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 
 export default function ResetPasswordPage() {
   const searchParams = useSearchParams();
@@ -48,93 +48,105 @@ export default function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
-        <Container className="max-w-md w-full text-center">
-          <div className="bg-white border border-border rounded-2xl p-8 shadow-sm">
-            <h1 className="text-2xl font-bold text-primary font-primary mb-4">Invalid link</h1>
-            <p className="text-neutral-600 font-secondary text-sm mb-6">
-              This password reset link is missing or invalid.
-            </p>
-            <Link href="/forgot-password" className="text-brand hover:text-brand-hover font-medium text-sm">
-              Request a new reset link
-            </Link>
-          </div>
-        </Container>
+      <div className="od-auth-card relative overflow-hidden rounded-2xl border border-[var(--od-border)] bg-[var(--od-surface)] p-6 text-center shadow-[0_1px_2px_rgba(15,42,67,0.04),0_16px_40px_-24px_rgba(15,42,67,0.22)] sm:p-8">
+        <h1 className="text-[32px] font-semibold leading-[44px] tracking-[-0.03em] text-[var(--od-primary)]">
+          Invalid link
+        </h1>
+        <p className="mt-2 text-sm leading-[22px] text-[var(--od-muted)]">
+          This password reset link is missing or invalid.
+        </p>
+        <Link
+          href="/forgot-password"
+          className="mt-5 inline-flex min-h-11 items-center text-sm font-medium leading-[22px] text-[var(--od-primary)] underline decoration-[var(--od-brand)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--od-primary-hover)] hover:decoration-[var(--od-brand-hover)]"
+        >
+          Request a new reset link
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-neutral-50 px-4">
-      <Container className="max-w-md w-full">
-        <div className="bg-white border border-border rounded-2xl p-8 shadow-sm">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-primary font-primary">
-              Reset your password
-            </h1>
-            <p className="text-neutral-600 mt-2 text-sm font-secondary">
-              Enter your new password below.
-            </p>
+    <div className="od-auth-card relative overflow-hidden rounded-2xl border border-[var(--od-border)] bg-[var(--od-surface)] p-6 shadow-[0_1px_2px_rgba(15,42,67,0.04),0_16px_40px_-24px_rgba(15,42,67,0.22)] sm:p-8">
+      <div className="mb-6">
+        <h1 className="text-[32px] font-semibold leading-[44px] tracking-[-0.03em] text-[var(--od-primary)]">
+          Reset your password
+        </h1>
+        <p className="mt-1 text-sm leading-[22px] text-[var(--od-muted)]">
+          Enter your new password below.
+        </p>
+      </div>
+
+      {success ? (
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--od-brand)]/50 bg-[var(--od-brand)]/10">
+            <svg
+              aria-hidden="true"
+              className="h-6 w-6 text-[var(--od-brand-hover)]"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <p className="text-sm leading-[22px] text-[var(--od-muted)]">
+            Password reset successful! Redirecting to login...
+          </p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="password"
+              className="mb-1.5 block text-sm font-medium leading-[22px] text-[var(--od-text)]"
+            >
+              New password
+            </label>
+            <PasswordInput
+              id="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 8 characters"
+              autoComplete="new-password"
+            />
           </div>
 
-          {success ? (
-            <div className="text-center">
-              <div className="h-12 w-12 rounded-full bg-info-bg border border-brand flex items-center justify-center mx-auto mb-4">
-                <svg className="h-6 w-6 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <p className="text-neutral-700 font-secondary text-sm">
-                Password reset successful! Redirecting to login...
-              </p>
+          <div>
+            <label
+              htmlFor="confirm"
+              className="mb-1.5 block text-sm font-medium leading-[22px] text-[var(--od-text)]"
+            >
+              Confirm new password
+            </label>
+            <PasswordInput
+              id="confirm"
+              required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Repeat your password"
+              autoComplete="new-password"
+            />
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-[10px] border border-[var(--od-error)]/30 bg-[#FEF2F2] px-3.5 py-3"
+            >
+              <p className="break-words text-sm leading-[22px] text-[var(--od-error-text)]">{error}</p>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-primary mb-1">
-                  New password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white border border-border text-primary placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand transition-all text-sm"
-                  placeholder="Min. 8 characters"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="confirm" className="block text-sm font-medium text-primary mb-1">
-                  Confirm new password
-                </label>
-                <input
-                  id="confirm"
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-white border border-border text-primary placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand transition-all text-sm"
-                  placeholder="Repeat your password"
-                />
-              </div>
-
-              {error && (
-                <p className="text-red-500 text-sm font-secondary">{error}</p>
-              )}
-
-              <button
-                type="submit"
-                className="w-full bg-brand text-white font-bold h-12 rounded-xl hover:bg-brand-hover transition-all text-sm"
-              >
-                Reset password
-              </button>
-            </form>
           )}
-        </div>
-      </Container>
+
+          <button
+            type="submit"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--od-primary)] px-5 text-sm font-semibold leading-[22px] text-white transition-colors hover:bg-[var(--od-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--od-brand-hover)] focus-visible:ring-offset-2"
+          >
+            Reset password
+          </button>
+        </form>
+      )}
     </div>
   );
 }

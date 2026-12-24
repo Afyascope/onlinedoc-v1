@@ -228,6 +228,16 @@ export const notifications = pgTable("notifications", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const patientProfiles = pgTable("patient_profiles", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  phoneNumber: text("phone_number").notNull(),
+  county: text("county").notNull(),
+  dateOfBirth: date("date_of_birth").notNull(),
+  gender: text("gender").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const clinicianProfiles = pgTable("clinician_profiles", {
   userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
   specialization: text("specialization"),

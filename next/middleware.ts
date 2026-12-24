@@ -43,7 +43,7 @@ const publicRoutes = [
   '/verify-email',
 ];
 
-const patientRoutes = ['/dashboard/patient'];
+const patientRoutes = ['/dashboard/patient', '/complete-profile'];
 const clinicianRoutes = ['/dashboard/clinician'];
 const adminRoutes = ['/dashboard/admin'];
 

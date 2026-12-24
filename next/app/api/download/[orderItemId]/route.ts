@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import fetchContentType from "@/lib/strapi/fetchContentType";
 import { apiUrl } from "@/lib/config";
 import { getPrivateProductFile, privateProductStorageConfigured } from "@/lib/storage/product-files";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 function sanitizeFilename(name: string): string {
   return name.replace(/["\r\n\\]/g, "_");
@@ -21,6 +22,9 @@ export async function GET(
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) {
     return new Response("Unauthorized", { status: 401 });
+  }
+  if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
+    return new Response("Complete your patient profile to download products", { status: 403 });
   }
 
   const itemRows = await db

@@ -12,10 +12,14 @@ import { appUrl, sendEmail } from "@/lib/email/send";
 import { completeOrderByReference } from "@/lib/payments/complete-order";
 import fetchContentType from "@/lib/strapi/fetchContentType";
 import { appUrl as configuredAppUrl, paystackCurrency } from "@/lib/config";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 async function getSession() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("Not authenticated");
+  if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
+    throw new Error("Complete your patient profile before using patient features");
+  }
   return session;
 }
 
@@ -29,6 +33,12 @@ export async function initiateProductPayment(productSlug: string) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) {
     return { success: false as const, error: "Sign in required", code: "UNAUTHENTICATED" as const };
+  }
+  if (session.user.role !== "patient") {
+    return { success: false as const, error: "Patient access required" };
+  }
+  if (!(await hasCompletedPatientProfile(session.user))) {
+    return { success: false as const, error: "Complete your patient profile before making purchases." };
   }
 
   if (!productSlug) return { success: false, error: "Product not found" };

@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import { appUrl, sendEmail } from "@/lib/email/send";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 export async function bookAppointment(data: {
   clinicianId: string;
@@ -18,6 +19,10 @@ export async function bookAppointment(data: {
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) return { error: "Not authenticated" };
+  if (session.user.role !== "patient") return { error: "Patient access required" };
+  if (!(await hasCompletedPatientProfile(session.user))) {
+    return { error: "Complete your patient profile before booking an appointment." };
+  }
 
   const clinicianRows = await db
     .select({ id: user.id })
