@@ -23,7 +23,7 @@ export function loadTsModule(fileUrl, cache = new Map()) {
   const localRequire = (specifier) => {
     if (!specifier.startsWith(".")) return require(specifier);
     let target = new URL(specifier, fileUrl);
-    if (!target.pathname.endsWith(".ts")) {
+    if (!/\.(?:ts|mjs|js)$/.test(target.pathname)) {
       target = new URL(`${specifier}.ts`, fileUrl);
     }
     return loadTsModule(target, cache);

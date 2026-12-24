@@ -10,6 +10,7 @@ import type {
   RequestDocumentItem,
 } from "./data";
 import { formatPrescription } from "../../prescriptions/display";
+import { dateOnlyFromTimestamp, formatAge } from "../../patient-age.mjs";
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
@@ -298,9 +299,18 @@ class PdfLayout {
   }
 }
 
+function patientAgeAtConsultation(document: ClinicalDocument): string {
+  return formatAge(
+    document.patient.dateOfBirth,
+    dateOnlyFromTimestamp(document.consultation.createdAt),
+  );
+}
+
 function patientMetadata(document: ClinicalDocument) {
   return [
     { label: "Patient", value: document.patient.name },
+    { label: "Date of birth", value: document.patient.dateOfBirth ?? "—" },
+    { label: "Age at consultation", value: patientAgeAtConsultation(document) },
     { label: "Patient contact", value: document.patient.email ?? document.patient.identifier ?? "—" },
     { label: "Consultation", value: document.consultation.title },
     { label: "Consultation ID", value: document.consultation.id.slice(0, 12) },
@@ -423,6 +433,8 @@ async function renderFacesheet(document: FacesheetDocument): Promise<Uint8Array>
   layout.section("Patient");
   layout.metadata([
     { label: "Patient", value: document.patient.name },
+    { label: "Date of birth", value: document.patient.dateOfBirth ?? "—" },
+    { label: "Age at consultation", value: patientAgeAtConsultation(document) },
     { label: "Contact", value: document.patient.email ?? "—" },
     { label: "Consultation", value: document.consultation.title },
     { label: "Status", value: document.consultation.status.replace(/_/g, " ") },

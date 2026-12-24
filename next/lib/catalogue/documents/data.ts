@@ -2,6 +2,22 @@ export interface DocumentPerson {
   name: string;
   email?: string | null;
   identifier?: string | null;
+  dateOfBirth?: string | null;
+}
+
+export function isFinalizedConsultationStatus(status: string | null | undefined): boolean {
+  return status === "completed" || status === "closed" || status === "follow_up_required";
+}
+
+export function resolveDocumentDateOfBirth(input: {
+  status: string;
+  snapshotDateOfBirth?: string | null;
+  profileDateOfBirth?: string | null;
+}): string | null {
+  if (isFinalizedConsultationStatus(input.status)) {
+    return input.snapshotDateOfBirth ?? null;
+  }
+  return input.profileDateOfBirth ?? null;
 }
 
 export interface DocumentConsultation {

@@ -173,6 +173,7 @@ export const consultations = pgTable("consultations", {
   paymentChannel: text("payment_channel"),
   paidAt: timestamp("paid_at"),
   completedAt: timestamp("completed_at"),
+  patientDateOfBirthSnapshot: date("patient_date_of_birth_snapshot"),
   communicationChannel: text("communication_channel").notNull().default("whatsapp"),
   communicationLink: text("communication_link"),
   followUpDate: date("follow_up_date"),

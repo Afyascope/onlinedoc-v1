@@ -12,8 +12,10 @@ import {
   normalizeCounty,
   normalizeGender,
   normalizePhoneNumber,
+  todayDateString,
   validateDateOfBirth,
 } from "@/lib/patient-profile.mjs";
+import { formatAge } from "@/lib/patient-age.mjs";
 
 export async function updateProfileName(name: string) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -135,5 +137,14 @@ export async function savePatientProfile(input: PatientProfileInput) {
   revalidatePath("/dashboard/patient");
   revalidatePath("/dashboard/patient/profile");
   revalidatePath("/complete-profile");
-  return { success: true };
+  return {
+    success: true,
+    profile: {
+      phoneNumber: phoneNumber as string,
+      county: county as string,
+      dateOfBirth,
+      gender: gender as string,
+    },
+    ageLabel: formatAge(dateOfBirth, todayDateString(now)),
+  };
 }
