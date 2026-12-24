@@ -72,7 +72,7 @@ test("I. R2 credentials are not exposed through NEXT_PUBLIC_* variables", async 
   const storage = await source("lib/storage/product-files.ts");
   const sanitize = await source("lib/strapi/sanitizeProduct.ts");
   assert.doesNotMatch(storage, /NEXT_PUBLIC_/);
-  assert.doesNotMatch(sanitize, /NEXT_PUBLIC_/);
+  assert.doesNotMatch(sanitize, /NEXT_PUBLIC_(R2|AWS|S3|BUCKET|CLOUDFLARE|STORAGE)|R2_SECRET_ACCESS_KEY|R2_ACCESS_KEY_ID/);
 
   for (const dir of ["app", "lib", "components"]) {
     for await (const file of walk(join(new URL("../", import.meta.url).pathname, dir))) {

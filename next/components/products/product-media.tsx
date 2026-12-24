@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { IconFileText, IconPhoto } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "@/components/ui/media-image";
 import { detectMediaKind, mediaLabel } from "@/lib/strapi/media";
 
 interface ProductMediaProps {
@@ -36,21 +36,26 @@ export function ProductMedia({
   const kind = detectMediaKind(media);
   const url = media?.url;
 
+  if (kind === "image" && url) {
+    return (
+      <MediaImage
+        src={url}
+        alt={alt}
+        sizes={sizes ?? "(max-width: 768px) 100vw, 33vw"}
+        fallbackIconSize={iconSize}
+        className={cn("bg-neutral-100", aspectClassName, className)}
+        imageClassName={cn(
+          objectFit === "cover" ? "object-cover" : "object-contain",
+          "transition-transform duration-300",
+          zoom && "group-hover:scale-105"
+        )}
+      />
+    );
+  }
+
   return (
     <div className={cn("relative overflow-hidden bg-neutral-100", aspectClassName, className)}>
-      {kind === "image" && url ? (
-        <Image
-          src={strapiImage(url)}
-          alt={alt}
-          fill
-          sizes={sizes}
-          className={cn(
-            objectFit === "cover" ? "object-cover" : "object-contain",
-            "transition-transform duration-300",
-            zoom && "group-hover:scale-105"
-          )}
-        />
-      ) : kind === "video" && url ? (
+      {kind === "video" && url ? (
         <video
           src={strapiImage(url)}
           controls

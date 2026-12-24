@@ -1,6 +1,5 @@
-import Image from "next/image";
 import { Container } from "../container";
-import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "@/components/ui/media-image";
 
 type BrandLogo = {
   id?: number | string;
@@ -10,16 +9,6 @@ type BrandLogo = {
     alternativeText?: string | null;
   } | null;
 };
-
-function safeImageSrc(url?: string): string | null {
-  if (!url) return null;
-  try {
-    const resolved = strapiImage(url);
-    return /^https?:\/\//i.test(resolved) ? resolved : null;
-  } catch {
-    return null;
-  }
-}
 
 export const Brands = ({
   heading,
@@ -31,8 +20,7 @@ export const Brands = ({
   logos?: BrandLogo[] | null;
 }) => {
   const safeLogos = (Array.isArray(logos) ? logos : [])
-    .map((logo) => ({ logo, src: safeImageSrc(logo?.image?.url) }))
-    .filter((item) => Boolean(item.src));
+    .filter((logo) => typeof logo?.image?.url === "string" && logo.image.url.trim().length > 0);
 
   if (!heading && !sub_heading && safeLogos.length === 0) return null;
 
@@ -54,15 +42,14 @@ export const Brands = ({
 
         {safeLogos.length > 0 ? (
           <ul className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-6">
-            {safeLogos.map(({ logo, src }, index) => (
+            {safeLogos.map((logo, index) => (
               <li key={logo.id ?? index} className="flex h-16 items-center">
-                <Image
-                  src={src as string}
+                <MediaImage
+                  src={logo.image?.url}
                   alt={logo.image?.alternativeText?.trim() || logo.company?.trim() || ""}
-                  width={180}
-                  height={64}
-                  loading="lazy"
-                  className="h-12 w-auto max-w-[180px] object-contain"
+                  sizes="180px"
+                  className="h-12 w-[140px] sm:w-[180px]"
+                  imageClassName="object-contain"
                 />
               </li>
             ))}

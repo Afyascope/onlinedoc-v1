@@ -16,6 +16,9 @@
  * (potentially recursive) product relations that carry `file.url`.
  */
 
+import { resolveMediaUrl } from "../media/media-url";
+import { apiUrl } from "../config";
+
 export function toClientProduct(product: any): any {
   if (!product) return product;
 
@@ -76,26 +79,11 @@ function isProductLike(value: any): value is Record<string, any> {
 }
 function clientMedia(media: any): any {
   if (!media || typeof media !== "object") return media;
-  const url = media.url;
-  if (typeof url === "string" && isR2ObjectUrl(url)) {
-    const filename = url.split("?")[0].split("/").filter(Boolean).pop();
-    const prefix = (process.env.R2_PRODUCT_PREFIX || "products/").replace(/^\/+|\/+$/g, "");
-    if (filename && prefix) {
-      return { ...media, url: `/api/media/${prefix}/${encodeURIComponent(filename)}` };
-    }
-  }
-  return media;
-}
+  if (typeof media.url !== "string") return media;
 
-/**
- * True when a Strapi media URL points at a Cloudflare R2 object (raw or
- * signed). These are private bucket URLs and must be served through the
- * internal `/api/media` proxy rather than exposed to the browser directly.
- */
-function isR2ObjectUrl(url: string): boolean {
-  try {
-    return new URL(url).hostname.endsWith(".r2.cloudflarestorage.com");
-  } catch {
-    return false;
-  }
+  const resolved = resolveMediaUrl(media.url, {
+    apiOrigin: apiUrl(),
+    productPrefix: process.env.R2_PRODUCT_PREFIX || "products/",
+  });
+  return { ...media, url: resolved };
 }

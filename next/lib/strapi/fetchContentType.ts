@@ -1,6 +1,7 @@
 import { draftMode } from "next/headers";
 import qs from "qs";
 import { apiUrl } from "@/lib/config";
+import { sanitizeStrapiMediaUrls } from "@/lib/strapi/sanitizeMedia";
 import { isPublicLocale, strapiLocaleFor } from "@/i18n.config";
 
 /**
@@ -92,7 +93,7 @@ export default async function fetchContentType(
       );
     }
 
-    const jsonData: StrapiResponse = await response.json();
+    const jsonData: StrapiResponse = sanitizeStrapiMediaUrls(await response.json(), apiUrl());
     return spreadData ? spreadStrapiData(jsonData) : jsonData;
 
   } catch (error) {

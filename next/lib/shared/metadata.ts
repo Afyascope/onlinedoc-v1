@@ -1,4 +1,5 @@
-import { strapiImage } from '../strapi/strapiImage';
+import { absoluteMediaUrl } from '../media/absolute-media-url';
+import { siteUrl } from '../config';
 import { isPublicLocale } from '@/i18n.config';
 import { OPEN_GRAPH_LOCALE, type Alternates } from '../seo/alternates';
 import type { Metadata } from 'next';
@@ -7,15 +8,25 @@ const siteName = "OnlineDoc Healthcare";
 const defaultDescription =
   "Consult licensed clinicians online, explore a clinician-informed health library, and access digital health products with OnlineDoc Healthcare.";
 
+function defaultSocialImageUrl(): string {
+  try {
+    return `${siteUrl()}/og-default.png`;
+  } catch {
+    return "/og-default.png";
+  }
+}
+
 /** Shared fallback so every public page has a valid social preview image. */
-const defaultOpenGraphImages = [
-  {
-    url: "/og-default.png",
-    width: 1200,
-    height: 630,
-    alt: `${siteName} — online consultations, health library, and digital health products`,
-  },
-];
+function defaultOpenGraphImages() {
+  return [
+    {
+      url: defaultSocialImageUrl(),
+      width: 1200,
+      height: 630,
+      alt: `${siteName} — online consultations, health library, and digital health products`,
+    },
+  ];
+}
 
 type RobotsDirectives = {
   index?: boolean;
@@ -101,20 +112,23 @@ export function generateMetadataObject(
   const description = seo?.metaDescription || seo?.ogDescription || options?.fallbackDescription || defaultDescription;
   const robots = parseMetaRobots(seo?.metaRobots);
 
-  const images = seo?.metaImage
+  const ogImageUrl = absoluteMediaUrl(seo?.metaImage?.url);
+  const images = ogImageUrl
     ? [{
-        url: strapiImage(seo.metaImage.url),
+        url: ogImageUrl,
         width: seo.metaImage.width || 1200,
         height: seo.metaImage.height || 630,
         alt: seo.metaImage.alternativeText || seo?.metaTitle || "",
       }]
-    : defaultOpenGraphImages;
+    : defaultOpenGraphImages();
 
-  const twitterImages = seo?.twitterImage
-    ? [{ url: seo.twitterImage }]
-    : seo?.metaImage
-    ? [{ url: strapiImage(seo.metaImage.url) }]
-    : [{ url: "/og-default.png" }];
+  const twitterSource = typeof seo?.twitterImage === "string"
+    ? seo.twitterImage
+    : seo?.twitterImage?.url;
+  const twitterImageUrl = absoluteMediaUrl(twitterSource) || ogImageUrl;
+  const twitterImages = twitterImageUrl
+    ? [{ url: twitterImageUrl }]
+    : [{ url: defaultSocialImageUrl() }];
 
   return {
     ...(titleValue ? { title: titleValue } : {}),

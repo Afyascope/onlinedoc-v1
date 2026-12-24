@@ -1,8 +1,7 @@
-import Image from "next/image";
 import { Container } from "../container";
 import { Button } from "../elements/button";
 import { Link } from "next-view-transitions";
-import { strapiImage } from "@/lib/strapi/strapiImage";
+import { MediaImage } from "@/components/ui/media-image";
 import { localizedPath } from "@/lib/locale-path.mjs";
 
 interface HeroCTA {
@@ -16,20 +15,6 @@ interface HeroCTA {
 interface HeroMedia {
   url?: string;
   alternativeText?: string | null;
-}
-
-function getSafeImageSrc(url?: string | null): string | null {
-  if (!url || url.trim() !== url || url.startsWith("//")) return null;
-  if (url.startsWith("/api/media/")) return url;
-  if (url.startsWith("/") && !process.env.NEXT_PUBLIC_API_URL) return null;
-
-  try {
-    const resolved = strapiImage(url);
-    const parsed = new URL(resolved);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? resolved : null;
-  } catch {
-    return null;
-  }
 }
 
 export const Hero = ({
@@ -50,7 +35,6 @@ export const Hero = ({
   isHomepageHero?: boolean;
 }) => {
   if (isHomepageHero) {
-    const imageSrc = getSafeImageSrc(backgroundImage?.url);
     const homepageCtas = (CTAs || [])
       .filter((cta) => typeof cta?.text === "string" && cta.text.trim() && typeof cta.URL === "string" && cta.URL.trim())
       .slice(0, 2);
@@ -60,18 +44,18 @@ export const Hero = ({
         aria-labelledby={heading ? "homepage-hero-title" : undefined}
         className="relative z-40 isolate flex min-h-[640px] w-full items-center overflow-hidden bg-gradient-to-br from-[#0F2A43] via-[#123b55] to-[#0f766e] text-white md:min-h-[680px] lg:min-h-[720px]"
       >
-        {imageSrc && (
-          <Image
-            src={imageSrc}
-            alt={backgroundImage?.alternativeText?.trim() || ""}
-            fill
+        {backgroundImage?.url ? (
+          <MediaImage
+            src={backgroundImage.url}
+            alt={backgroundImage.alternativeText?.trim() || ""}
             priority
-            decoding="sync"
             quality={85}
             sizes="100vw"
-            className="z-0 object-cover object-[72%_center] md:object-[65%_center]"
+            fallback={null}
+            className="absolute inset-0 z-0"
+            imageClassName="object-cover object-[72%_center] md:object-[65%_center]"
           />
-        )}
+        ) : null}
         <div
           aria-hidden="true"
           className="absolute inset-0 z-10 bg-[linear-gradient(90deg,rgba(15,42,67,0.96)_0%,rgba(15,42,67,0.86)_38%,rgba(15,42,67,0.54)_68%,rgba(15,42,67,0.2)_100%)] max-md:bg-[linear-gradient(90deg,rgba(15,42,67,0.91)_0%,rgba(15,42,67,0.76)_100%)]"
@@ -119,7 +103,6 @@ export const Hero = ({
     );
   }
 
-  const imageSrc = getSafeImageSrc(backgroundImage?.url);
   const safeCtas = (CTAs || [])
     .filter((cta) => typeof cta?.text === "string" && cta.text.trim() && typeof cta.URL === "string" && cta.URL.trim())
     .slice(0, 2);
@@ -161,16 +144,14 @@ export const Hero = ({
           ) : null}
         </div>
 
-        {imageSrc ? (
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-border bg-neutral-100 shadow-sm">
-            <Image
-              src={imageSrc}
-              alt={backgroundImage?.alternativeText?.trim() || ""}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
+        {backgroundImage?.url ? (
+          <MediaImage
+            src={backgroundImage.url}
+            alt={backgroundImage.alternativeText?.trim() || ""}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="aspect-[4/3] w-full rounded-3xl border border-border bg-neutral-100 shadow-sm"
+            imageClassName="object-cover"
+          />
         ) : null}
       </Container>
     </section>
