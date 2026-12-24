@@ -53,7 +53,13 @@ export function RegisterForm() {
 
     setIsLoading(true);
 
-    const result = await register(name, email, password, role, redirectTo || undefined);
+    const result = await register(
+      name,
+      email,
+      password,
+      role,
+      redirectTo || (role === "patient" ? "/complete-profile" : undefined),
+    );
     setIsLoading(false);
 
     if (result.error) {

@@ -7,6 +7,7 @@ import { Link } from "next-view-transitions";
 import { getDashboardPath } from "@/lib/clinician-status";
 import { safeAuthRedirect } from "@/lib/auth-redirect.mjs";
 import { getLocaleFromPathname, localizedPath } from "@/lib/locale-path.mjs";
+import { getPatientProfileStatus } from "@/lib/actions/profile";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 
 export function LoginForm() {
@@ -16,6 +17,7 @@ export function LoginForm() {
   const locale = getLocaleFromPathname(pathname) || "en";
   const requestedRedirect = searchParams.get("redirect");
   const verified = searchParams.get("verified") === "true";
+  const verificationRequired = searchParams.get("verification") === "required";
   const { login } = useAuth();
   const registerHref = localizedPath(
     locale,
@@ -43,10 +45,20 @@ export function LoginForm() {
       return;
     }
 
-    const fallback = localizedPath(locale, result.user ? getDashboardPath(result.user) : "/dashboard/patient");
-    const destination = requestedRedirect
-      ? localizedPath(locale, safeAuthRedirect(requestedRedirect, fallback))
-      : fallback;
+    const dashboardPath = result.user ? getDashboardPath(result.user) : "/dashboard/patient";
+    let destinationPath = dashboardPath;
+    if (result.user?.role === "patient") {
+      const profileStatus = await getPatientProfileStatus();
+      if (!profileStatus.emailVerified || !profileStatus.profileComplete) {
+        destinationPath = "/complete-profile";
+      }
+    }
+    const fallback = localizedPath(locale, destinationPath);
+    const destination = destinationPath === "/complete-profile"
+      ? fallback
+      : requestedRedirect
+        ? localizedPath(locale, safeAuthRedirect(requestedRedirect, fallback))
+        : fallback;
     router.push(destination);
   };
 
@@ -67,6 +79,15 @@ export function LoginForm() {
           className="mb-5 rounded-[10px] border border-[var(--od-brand)]/40 bg-[var(--od-brand)]/10 px-3.5 py-3 text-sm leading-[22px] text-[var(--od-primary)]"
         >
           Email verified successfully.
+        </p>
+      )}
+
+      {verificationRequired && (
+        <p
+          role="alert"
+          className="mb-5 rounded-[10px] border border-[var(--od-error)]/30 bg-[#FEF2F2] px-3.5 py-3 text-sm leading-[22px] text-[var(--od-error-text)]"
+        >
+          Verify your email address before completing your profile.
         </p>
       )}
 

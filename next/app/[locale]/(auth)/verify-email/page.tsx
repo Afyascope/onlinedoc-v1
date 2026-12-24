@@ -5,6 +5,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { getDashboardPath } from "@/lib/clinician-status";
 import { safeAuthRedirect } from "@/lib/auth-redirect.mjs";
+import { getLocaleFromPathname, localizedPath } from "@/lib/locale-path.mjs";
+import { getPatientProfileStatus } from "@/lib/actions/profile";
 
 export default function VerifyEmailPage() {
   const searchParams = useSearchParams();
@@ -39,9 +41,19 @@ export default function VerifyEmailPage() {
         setStatus("success");
         setMessage("Email verified successfully!");
         const { data: session } = await authClient.getSession();
-        const destination = session?.user
-          ? (redirectTo || getDashboardPath(session.user as any))
-          : loginHref;
+        let destination = loginHref;
+        if (session?.user) {
+          destination = redirectTo && redirectTo !== "/complete-profile"
+            ? redirectTo
+            : getDashboardPath(session.user as any);
+          if ((session.user as any).role === "patient") {
+            const profileStatus = await getPatientProfileStatus();
+            if (!profileStatus.emailVerified || !profileStatus.profileComplete) {
+              const locale = getLocaleFromPathname(window.location.pathname);
+              destination = localizedPath(locale, "/complete-profile");
+            }
+          }
+        }
         setTimeout(() => router.push(destination), 900);
       } catch {
         setStatus("error");

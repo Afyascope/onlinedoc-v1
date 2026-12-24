@@ -12,11 +12,15 @@ import { getClinicianStatus } from "@/lib/clinician-status";
 import { consultationFee } from "@/lib/config";
 import { loadSelectableResources } from "@/lib/catalogue/service";
 import { parseNewPrescriptionFrequency } from "@/lib/prescriptions/frequency";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 async function getSession() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("Not authenticated");
   if (session.user.role === "clinician" && getClinicianStatus(session.user) !== "APPROVED") throw new Error("Clinician approval required");
+  if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
+    throw new Error("Complete your patient profile before using patient features");
+  }
   return session;
 }
 

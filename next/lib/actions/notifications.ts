@@ -6,10 +6,14 @@ import { notifications } from "@/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 async function getSession() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) throw new Error("Not authenticated");
+  if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
+    throw new Error("Complete your patient profile before using patient features");
+  }
   return session;
 }
 

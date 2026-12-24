@@ -32,6 +32,7 @@ import {
   type ClinicalDocument,
 } from "@/lib/catalogue/documents/data";
 import { renderClinicalDocument } from "@/lib/catalogue/documents/pdf";
+import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,9 @@ export async function GET(
 ) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
+    return NextResponse.json({ error: "Complete your patient profile to access documents" }, { status: 403 });
+  }
   if (!isDocumentType(params.type)) return NextResponse.json({ error: "Unknown document type" }, { status: 404 });
 
   const documentType = params.type as DocumentType;

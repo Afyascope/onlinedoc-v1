@@ -267,6 +267,61 @@ test("duplicate unverified registration does not create another user row", async
   assert.equal(rows[0].role, "patient");
 });
 
+test("patient registration dispatches the verification email and keeps the profile locked until verified and complete", async () => {
+  const suffix = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+  const email = `signup-verify-${suffix}@example.test`;
+  const logged = [];
+  const originalInfo = console.info;
+  console.info = (...args) => {
+    logged.push(args.map((value) => String(value)).join(" "));
+    return originalInfo.apply(console, args);
+  };
+
+  let response;
+  try {
+    response = await signUp({ email, role: "patient", callbackURL: "/complete-profile" });
+  } finally {
+    console.info = originalInfo;
+  }
+
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.emailVerified, false);
+  assert.equal(body.user.role, "patient");
+  assert.ok(logged.some((line) => line.includes("[email:mock]") && line.includes("Verify your OnlineDoc account")));
+  assert.ok(logged.some((line) => {
+    if (!line.startsWith("{")) return false;
+    const entry = JSON.parse(line);
+    return entry.event === "sendEmail.result"
+      && entry.template === "verify-email"
+      && entry.success === true
+      && entry.error === undefined;
+  }));
+
+  const [createdUser] = await db
+    .select({ id: schema.user.id })
+    .from(schema.user)
+    .where(eq(schema.user.email, email));
+  assert.ok(createdUser);
+
+  const { hasCompletedPatientProfile } = await import("../lib/patient-profile-server.ts");
+  const verifiedUser = { id: createdUser.id, role: "patient", emailVerified: true };
+  const unverifiedUser = { id: createdUser.id, role: "patient", emailVerified: false };
+  assert.equal(await hasCompletedPatientProfile(unverifiedUser), false);
+  assert.equal(await hasCompletedPatientProfile(verifiedUser), false);
+
+  await db.insert(schema.patientProfiles).values({
+    userId: createdUser.id,
+    phoneNumber: "+254712345678",
+    county: "Nairobi",
+    dateOfBirth: "1992-02-29",
+    gender: "Female",
+  });
+  assert.equal(await hasCompletedPatientProfile(verifiedUser), true);
+  assert.equal(await hasCompletedPatientProfile(unverifiedUser), false);
+  assert.equal(await hasCompletedPatientProfile({ id: createdUser.id, role: "clinician", emailVerified: false }), true);
+});
+
 test("transactional email templates render under the server runtime", async () => {
   const { renderEmail } = await import("../lib/email/renderer.ts");
   const templates = [
