@@ -11,6 +11,7 @@ import {
   consultationNotes,
   consultationRequests,
   consultations,
+  patientProfiles,
   prescriptions,
   user,
 } from "@/db/schema";
@@ -23,6 +24,7 @@ import {
   buildRequestDocument,
   documentFileName,
   documentItemCounts,
+  resolveDocumentDateOfBirth,
   type ClinicianDocumentInfo,
   type DocumentNotes,
   type DocumentPerson,
@@ -53,8 +55,14 @@ export async function GET(
   if (!consultation) return NextResponse.json({ error: "Consultation not found" }, { status: 404 });
 
   const [patient] = await db
-    .select({ id: user.id, name: user.name, email: user.email })
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      profileDateOfBirth: patientProfiles.dateOfBirth,
+    })
     .from(user)
+    .leftJoin(patientProfiles, eq(patientProfiles.userId, user.id))
     .where(eq(user.id, consultation.patientId))
     .limit(1);
 
@@ -136,6 +144,11 @@ export async function GET(
     name: patient?.name ?? "Patient",
     email: patient?.email ?? null,
     identifier: consultation.patientId.slice(0, 8),
+    dateOfBirth: resolveDocumentDateOfBirth({
+      status: consultation.status,
+      snapshotDateOfBirth: consultation.patientDateOfBirthSnapshot,
+      profileDateOfBirth: patient?.profileDateOfBirth ?? null,
+    }),
   };
   const patientConsultationInfo = {
     id: consultation.id,

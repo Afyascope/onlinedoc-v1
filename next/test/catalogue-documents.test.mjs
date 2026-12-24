@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { loadTsModule } from "./helpers/load-ts.mjs";
 
@@ -53,6 +54,57 @@ test("clinical report includes all structured sections and history summary", () 
   assert.equal(document.laboratory.length, 1);
   assert.equal(document.radiology.length, 1);
   assert.equal(document.prescriptions.length, 1);
+});
+
+test("finalized documents use the saved DOB snapshot while drafts use current profile DOB", () => {
+  for (const status of ["completed", "closed", "follow_up_required"]) {
+    assert.equal(
+      documents.resolveDocumentDateOfBirth({
+        status,
+        snapshotDateOfBirth: "1990-05-15",
+        profileDateOfBirth: "2000-01-01",
+      }),
+      "1990-05-15",
+    );
+    assert.equal(
+      documents.resolveDocumentDateOfBirth({
+        status,
+        snapshotDateOfBirth: null,
+        profileDateOfBirth: "2000-01-01",
+      }),
+      null,
+    );
+  }
+  assert.equal(
+    documents.resolveDocumentDateOfBirth({
+      status: "in_consultation",
+      snapshotDateOfBirth: "1990-05-15",
+      profileDateOfBirth: "2000-01-01",
+    }),
+    "2000-01-01",
+  );
+});
+
+test("clinical documents carry DOB and render age at the encounter date", async () => {
+  const document = documents.buildPrescriptionDocument({
+    patient: { ...person, dateOfBirth: "1990-05-15" },
+    clinician,
+    consultation,
+    items: [{ medication: "Synthetic medicine", dosage: "1 tablet", frequency: "daily" }],
+  });
+  assert.equal(document.patient.dateOfBirth, "1990-05-15");
+
+  const pdfSource = await readFile(new URL("../lib/catalogue/documents/pdf.ts", import.meta.url), "utf8");
+  const routeSource = await readFile(
+    new URL("../app/api/documents/consultation/[id]/[type]/route.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(pdfSource, /patientAgeAtConsultation/);
+  assert.match(pdfSource, /formatAge\([\s\S]*dateOnlyFromTimestamp\(document\.consultation\.createdAt\)/);
+  assert.match(pdfSource, /"Age at consultation"/);
+  assert.match(pdfSource, /"Date of birth"/);
+  assert.match(routeSource, /leftJoin\(patientProfiles, eq\(patientProfiles\.userId, user\.id\)\)/);
+  assert.match(routeSource, /resolveDocumentDateOfBirth\(\{[\s\S]*snapshotDateOfBirth: consultation\.patientDateOfBirthSnapshot[\s\S]*profileDateOfBirth: patient\?\.profileDateOfBirth/);
 });
 
 test("facesheet is a clinician-facing summary and does not claim to be a report", () => {

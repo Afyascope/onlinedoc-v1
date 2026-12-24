@@ -169,6 +169,48 @@ export function validateDateOfBirth(value, now = new Date()) {
   return "";
 }
 
+export function formatPhoneNumber(storedValue) {
+  const text = String(storedValue ?? "").trim();
+  if (!text) return "";
+  const { dialCode, nationalNumber } = splitPhoneNumber(text);
+  if (!nationalNumber) return text;
+  const grouped = nationalNumber.replace(/(\d{3})(?=\d)/g, "$1 ").trim();
+  return `+${dialCode} ${grouped}`;
+}
+
+export function formatDateOfBirth(value) {
+  if (typeof value !== "string") return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) return "";
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return "";
+  }
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  return `${day} ${months[month - 1]} ${year}`;
+}
+
 export function todayDateString(now = new Date()) {
   return [
     now.getFullYear(),

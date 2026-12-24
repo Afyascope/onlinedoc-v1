@@ -2,7 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { consultations, consultationStatusHistory, consultationNotes, consultationFiles, notifications, user, platformSettings, consultationDiagnoses, consultationRequests, prescriptions } from "@/db/schema";
+import { consultations, consultationStatusHistory, consultationNotes, consultationFiles, notifications, user, platformSettings, consultationDiagnoses, consultationRequests, prescriptions, patientProfiles } from "@/db/schema";
 import { eq, desc, and, isNull, isNotNull } from "drizzle-orm";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -13,6 +13,7 @@ import { consultationFee } from "@/lib/config";
 import { loadSelectableResources } from "@/lib/catalogue/service";
 import { parseNewPrescriptionFrequency } from "@/lib/prescriptions/frequency";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
+import { validateDateOfBirth } from "@/lib/patient-profile.mjs";
 
 async function getSession() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -277,7 +278,7 @@ export async function updateConsultationStatus(consultationId: string, newStatus
   const updates: Record<string, any> = { status: newStatus, updatedAt: new Date() };
 
   if (newStatus === "paid") updates.paidAt = new Date();
-  if (newStatus === "completed") updates.completedAt = new Date();
+  if (newStatus === "in_consultation") updates.patientDateOfBirthSnapshot = null;
 
   await db.update(consultations).set(updates).where(eq(consultations.id, consultationId));
 
@@ -448,6 +449,16 @@ export async function completeConsultation(consultationId: string, data: Consult
   if (consultation.status !== "in_consultation") {
     throw new Error("Consultation must be in progress before it can be completed");
   }
+
+  const [patientProfile] = await db
+    .select({ dateOfBirth: patientProfiles.dateOfBirth })
+    .from(patientProfiles)
+    .where(eq(patientProfiles.userId, consultation.patientId))
+    .limit(1);
+  const patientDateOfBirthSnapshot =
+    patientProfile?.dateOfBirth && !validateDateOfBirth(patientProfile.dateOfBirth)
+      ? patientProfile.dateOfBirth
+      : null;
 
   const diagnoses = uniqueSelections(data.diagnoses, "diagnosis");
   const laboratoryRequests = uniqueSelections(data.laboratoryRequests, "laboratory request");
@@ -620,7 +631,7 @@ export async function completeConsultation(consultationId: string, data: Consult
     }
 
     await tx.update(consultations)
-      .set({ status: "completed", completedAt: now, followUpDate, updatedAt: now })
+      .set({ status: "completed", completedAt: now, patientDateOfBirthSnapshot, followUpDate, updatedAt: now })
       .where(eq(consultations.id, consultationId));
 
     await tx.insert(consultationStatusHistory).values({

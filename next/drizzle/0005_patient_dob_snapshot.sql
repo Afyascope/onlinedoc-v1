@@ -1,0 +1,1 @@
+ALTER TABLE "consultations" ADD COLUMN "patient_date_of_birth_snapshot" date;
