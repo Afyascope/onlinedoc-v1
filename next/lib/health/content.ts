@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { generateMetadataObject } from "@/lib/shared/metadata";
+import { isMeaningfulMetadataDescription } from "@/lib/seo/metadata-quality";
 import type { Alternates } from "@/lib/seo/alternates";
 
 export type HealthSection = "conditions" | "medicines" | "tests" | "guides" | "nutrition" | "articles";
@@ -103,12 +104,53 @@ function firstBlockText(value: unknown): string | undefined {
   return undefined;
 }
 
+const healthDescriptionFallbacks: Record<HealthSection, { en: (title: string) => string; sw: (title: string) => string }> = {
+  conditions: {
+    en: title => `Patient education about ${title} from OnlineDoc Healthcare.`,
+    sw: title => `Taarifa za elimu ya afya kuhusu ${title} kutoka OnlineDoc Healthcare.`,
+  },
+  medicines: {
+    en: title => `General patient information about ${title}, for discussion with a healthcare professional.`,
+    sw: title => `Taarifa za jumla kwa wagonjwa kuhusu ${title}, kwa majadiliano na mtaalamu wa afya.`,
+  },
+  tests: {
+    en: title => `Patient education about the ${title} test and related health information.`,
+    sw: title => `Elimu ya mgonjwa kuhusu kipimo cha ${title} na taarifa za afya zinazohusiana.`,
+  },
+  guides: {
+    en: title => `A practical health guide to ${title}.`,
+    sw: title => `Mwongozo wa vitendo wa afya kuhusu ${title}.`,
+  },
+  nutrition: {
+    en: title => `General nutrition information about ${title}.`,
+    sw: title => `Taarifa za jumla za lishe kuhusu ${title}.`,
+  },
+  articles: {
+    en: title => `Health education on ${title} from OnlineDoc Healthcare.`,
+    sw: title => `Elimu ya afya kuhusu ${title} kutoka OnlineDoc Healthcare.`,
+  },
+};
+
 export function contentDescription(section: HealthSection, item: HealthItem): string | undefined {
   return healthSections[section].itemDescription(item)
     || firstBlockText(item.content)
     || firstBlockText(item.overview)
     || firstBlockText(item.instructions)
     || firstBlockText(item.uses);
+}
+
+export function contentMetadataDescription(
+  section: HealthSection,
+  item: HealthItem,
+  locale = "en",
+): string | undefined {
+  const description = healthSections[section].itemDescription(item);
+  if (isMeaningfulMetadataDescription(description)) return description.trim();
+
+  const title = contentTitle(section, item).trim();
+  if (!title) return undefined;
+  const language = locale === "sw" ? "sw" : "en";
+  return healthDescriptionFallbacks[section][language](title);
 }
 
 export function contentMetadata(
@@ -120,6 +162,8 @@ export function contentMetadata(
     modifiedTime?: string;
     fallbackTitle?: string;
     fallbackDescription?: string;
+    fallbackImage?: string;
+    fallbackImageAlt?: string;
   },
 ): Metadata {
   return generateMetadataObject(seo, {
@@ -131,5 +175,7 @@ export function contentMetadata(
     authors: ["OnlineDoc Healthcare"],
     fallbackTitle: dates?.fallbackTitle,
     fallbackDescription: dates?.fallbackDescription,
+    fallbackImage: dates?.fallbackImage,
+    fallbackImageAlt: dates?.fallbackImageAlt,
   }) as Metadata;
 }

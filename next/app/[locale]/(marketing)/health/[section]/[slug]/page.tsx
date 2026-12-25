@@ -8,7 +8,7 @@ import DynamicZoneManager from "@/components/dynamic-zone/manager";
 import { ContentSections, RelatedContent } from "@/components/health/health-section";
 import ClientSlugHandler from "../../../ClientSlugHandler";
 import fetchContentType from "@/lib/strapi/fetchContentType";
-import { contentDescription, contentTitle, healthLabel, healthSections, sectionTitle, type HealthItem, type HealthSection, contentMetadata } from "@/lib/health/content";
+import { contentMetadataDescription, contentTitle, healthLabel, healthSections, sectionTitle, type HealthItem, type HealthSection, contentMetadata } from "@/lib/health/content";
 import { absoluteUrl, detailAlternates } from "@/lib/seo/alternates";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { BreadcrumbSchema, MedicalWebPageSchema } from "@/components/seo/json-ld";
@@ -26,6 +26,9 @@ export async function generateMetadata({ params }: { params: { locale: string; s
     populate: {
       seo: { populate: ["metaImage"] },
       localizations: { fields: ["slug", "locale"] },
+      ...(section === "conditions" || section === "nutrition" || section === "articles"
+        ? { image: { fields: ["url", "alternativeText", "width", "height"] } }
+        : {}),
     },
   }, true, undefined, { throwOnError: true }) as HealthItem | null;
   if (!item) return { title: "Page Not Found", robots: { index: false } };
@@ -43,7 +46,9 @@ export async function generateMetadata({ params }: { params: { locale: string; s
     publishedTime: item.publishedAt,
     modifiedTime: item.updatedAt,
     fallbackTitle: contentTitle(section, item),
-    fallbackDescription: contentDescription(section, item),
+    fallbackDescription: contentMetadataDescription(section, item, params.locale),
+    fallbackImage: item.image?.url,
+    fallbackImageAlt: item.image?.alternativeText,
   });
 }
 

@@ -46,6 +46,8 @@ type FooterCopy = {
 };
 
 type MarketingCopy = {
+  homeTitle: string;
+  homeDescription: string;
   readArticle: string;
   featuredArticle: string;
   allPosts: string;
@@ -167,6 +169,8 @@ const copy: Record<Locale, PublicUiCopy> = {
       termsAndConditions: "Terms & Conditions",
     },
     marketing: {
+      homeTitle: "Online health services",
+      homeDescription: "Access trusted health information, explore healthcare services, and connect with healthcare professionals through OnlineDoc.",
       readArticle: "Read article",
       featuredArticle: "Featured article",
       allPosts: "All articles",
@@ -304,6 +308,8 @@ const copy: Record<Locale, PublicUiCopy> = {
       termsAndConditions: "Masharti na Vigezo",
     },
     marketing: {
+      homeTitle: "Huduma za afya mtandaoni",
+      homeDescription: "Pata taarifa za afya zinazoaminika, chunguza huduma za afya, na wasiliana na wataalamu wa afya kupitia OnlineDoc.",
       readArticle: "Soma makala",
       featuredArticle: "Makala iliyoangaziwa",
       allPosts: "Makala zote",

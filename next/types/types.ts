@@ -11,6 +11,17 @@ export interface Image {
   height?: number;
 }
 
+export interface RelatedHealthContent {
+  id: number;
+  slug: string;
+  locale?: string;
+  title?: string;
+  name?: string;
+  description?: string;
+  shortDescription?: string;
+  image?: Image | null;
+}
+
 export interface Article {
   title: string;
   articleType?: "condition" | "symptom" | "diagnosis" | "investigation" | "treatment" | "medication" | "procedure" | "prevention" | "lifestyle" | "patient-education" | "clinical-guide";
@@ -24,6 +35,11 @@ export interface Article {
   locale: string;
   image: Image | null;
   categories: Category[]
+  conditions?: RelatedHealthContent[];
+  treatments?: RelatedHealthContent[];
+  medicalTests?: RelatedHealthContent[];
+  healthGuides?: RelatedHealthContent[];
+  nutritionGuides?: RelatedHealthContent[];
 }
 
 export interface Product {

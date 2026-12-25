@@ -7,9 +7,12 @@ import fetchContentType from "@/lib/strapi/fetchContentType";
 import { fetchCached } from "@/lib/strapi/fetchCached";
 import { BlocksRenderer as BetterBlocksRenderer } from "@qkix/better-blocks-react-renderer";
 import { generateMetadataObject } from '@/lib/shared/metadata';
+import { isMeaningfulMetadataDescription } from "@/lib/seo/metadata-quality";
 import { detailAlternates, absoluteUrl } from '@/lib/seo/alternates';
 import { absoluteMediaUrl } from '@/lib/media/absolute-media-url';
 import { ArticleSchema, BreadcrumbSchema } from "@/components/seo/json-ld";
+import { RelatedContent } from "@/components/health/health-section";
+import { healthLabel, type HealthItem, type HealthSection } from "@/lib/health/content";
 
 import ClientSlugHandler from "../../ClientSlugHandler";
 
@@ -25,6 +28,7 @@ export async function generateMetadata({
       populate: {
         seo: { populate: ["metaImage"] },
         localizations: { fields: ["slug", "locale"] },
+        image: { fields: ["url", "alternativeText", "width", "height"] },
       },
     },
     true,
@@ -49,7 +53,15 @@ export async function generateMetadata({
       buildPath: (locale, slug) => `/${locale}/blog/${slug}`,
     }),
     fallbackTitle: article?.title,
-    fallbackDescription: article?.description,
+    fallbackDescription: isMeaningfulMetadataDescription(article?.description)
+      ? article.description
+      : article?.title
+        ? params.locale === "sw"
+          ? `Elimu ya afya kuhusu ${article.title} kutoka OnlineDoc Healthcare.`
+          : `Health education on ${article.title} from OnlineDoc Healthcare.`
+        : undefined,
+    fallbackImage: article?.image?.url,
+    fallbackImageAlt: article?.image?.alternativeText,
   });
 }
 
@@ -64,7 +76,33 @@ export default async function SingleArticlePage({
       filters: {
         slug: params.slug,
         locale: params.locale,
-      }
+      },
+      populate: {
+        seo: { populate: ["metaImage"] },
+        localizations: { fields: ["slug", "locale"] },
+        image: { fields: ["url", "alternativeText", "width", "height"] },
+        categories: { fields: ["name", "slug"] },
+        conditions: {
+          fields: ["name", "slug", "locale", "shortDescription"],
+          populate: { image: { fields: ["url", "alternativeText"] } },
+        },
+        treatments: {
+          fields: ["name", "slug", "locale", "description"],
+          populate: { image: { fields: ["url", "alternativeText"] } },
+        },
+        medicalTests: {
+          fields: ["name", "slug", "locale", "shortDescription"],
+          populate: { image: { fields: ["url", "alternativeText"] } },
+        },
+        healthGuides: {
+          fields: ["title", "slug", "locale", "shortDescription"],
+          populate: { image: { fields: ["url", "alternativeText"] } },
+        },
+        nutritionGuides: {
+          fields: ["title", "slug", "locale", "shortDescription"],
+          populate: { image: { fields: ["url", "alternativeText"] } },
+        },
+      },
     },
     true,
     true,
@@ -98,12 +136,28 @@ export default async function SingleArticlePage({
     },
     { name: article.title, href: articleUrl },
   ];
+  const relatedGroups: Array<{ section: HealthSection; key: string; items?: HealthItem[] }> = [
+    { section: "conditions", key: "relatedConditions", items: article.conditions },
+    { section: "medicines", key: "relatedTreatments", items: article.treatments },
+    { section: "tests", key: "relatedTests", items: article.medicalTests },
+    { section: "guides", key: "relatedGuides", items: article.healthGuides },
+    { section: "nutrition", key: "relatedNutrition", items: article.nutritionGuides },
+  ];
+  const relatedContent = relatedGroups.map(group => (
+    <RelatedContent
+      key={group.section}
+      title={healthLabel(params.locale, group.key)}
+      items={group.items?.slice(0, 3)}
+      section={group.section}
+      locale={params.locale}
+    />
+  ));
 
   return (
     <>
       <ArticleSchema
-        title={seo?.metaTitle || article.title}
-        description={seo?.metaDescription || article.description || ""}
+        title={article.title}
+        description={article.description || undefined}
         url={articleUrl}
         imageUrl={absoluteMediaUrl(imageSource)}
         datePublished={article.publishedAt}
@@ -115,6 +169,7 @@ export default async function SingleArticlePage({
         article={article}
         locale={params.locale}
         breadcrumbs={breadcrumbs}
+        relatedContent={relatedContent}
       >
         <ClientSlugHandler localizedSlugs={localizedSlugs} />
         <BetterBlocksRenderer content={article.content as never} />

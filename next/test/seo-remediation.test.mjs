@@ -155,9 +155,10 @@ test("public static image assets bypass locale middleware and resolve the social
   const layout = await source("app/layout.tsx");
   const metadata = await source("lib/shared/metadata.ts");
   const jsonLd = await source("components/seo/json-ld.tsx");
-  for (const file of [layout, metadata, jsonLd]) {
+  for (const file of [layout, metadata]) {
     assert.match(file, /og-default\.png/);
   }
+  assert.doesNotMatch(jsonLd, /og-default\.png/);
 });
 
 test("sitemap fetches published products, paginates, filters noindex, and emits one canonical locale", async () => {
