@@ -9,6 +9,7 @@ import { PaymentStatusBadge } from "@/components/consultations/PaymentStatusBadg
 import { ConsultationTimeline } from "@/components/consultations/ConsultationTimeline";
 import { WhatsAppButton } from "@/components/consultations/WhatsAppButton";
 import { getCommunicationLink } from "@/lib/actions/consultations";
+import { normalizeWhatsAppPhoneNumber } from "@/lib/whatsapp.mjs";
 import { format } from "date-fns";
 import {
   IconCurrencyDollar, IconFileDescription, IconPill,
@@ -57,6 +58,7 @@ export function PatientConsultationDetailClient({
 }) {
   const needsPayment = c.status === "draft" || c.status === "awaiting_payment";
   const canWhatsApp = ["paid", "waiting_for_clinician", "in_consultation"].includes(c.status);
+  const officialWhatsAppNumber = normalizeWhatsAppPhoneNumber(process.env.NEXT_PUBLIC_ONLINEDOC_WHATSAPP_NUMBER);
   const hasAnyDocument = hasPrescriptionDocument || hasLaboratoryDocument || hasRadiologyDocument;
 
   return (
@@ -135,7 +137,17 @@ export function PatientConsultationDetailClient({
               </a>
             )}
 
-            {canWhatsApp && <WhatsAppButton onClick={() => getCommunicationLink(c.id)} disabled={!c.clinicianId} />}
+            {canWhatsApp && (
+              <WhatsAppButton
+                onClick={() => getCommunicationLink(c.id)}
+                disabled={!c.clinicianId || !officialWhatsAppNumber}
+                disabledMessage={!c.clinicianId
+                  ? "WhatsApp consultation is available once a clinician is assigned."
+                  : !officialWhatsAppNumber
+                    ? "OnlineDoc WhatsApp contact is not configured."
+                    : undefined}
+              />
+            )}
 
             {c.status === "completed" && (
               <div className="p-4 rounded-xl bg-green-50 border border-green-200">

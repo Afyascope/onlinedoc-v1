@@ -1,11 +1,12 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { consultations, consultationStatusHistory, consultationNotes, consultationFiles, user, prescriptions } from "@/db/schema";
+import { consultations, consultationStatusHistory, consultationNotes, consultationFiles, user, prescriptions, patientProfiles } from "@/db/schema";
 import { and, asc, eq, desc } from "drizzle-orm";
 import { headers } from "next/headers";
 import { ClinicianConsultationDetailClient } from "./client";
 import { requireApprovedClinician } from "@/lib/clinician-access";
 import { getConsultationClinicalSelections } from "@/lib/catalogue/service";
+import { normalizeWhatsAppPhoneNumber } from "@/lib/whatsapp.mjs";
 
 export default async function ClinicianConsultationDetailPage({ params }: { params: { id: string } }) {
   await requireApprovedClinician();
@@ -51,6 +52,12 @@ export default async function ClinicianConsultationDetailPage({ params }: { para
     .from(user)
     .where(eq(user.id, c.patientId))
     .limit(1);
+  const patientProfile = await db
+    .select({ phoneNumber: patientProfiles.phoneNumber })
+    .from(patientProfiles)
+    .where(eq(patientProfiles.userId, c.patientId))
+    .limit(1);
+  const patientWhatsappAvailable = Boolean(normalizeWhatsAppPhoneNumber(patientProfile[0]?.phoneNumber));
 
   const canAssign = c.clinicianId === userId;
   const { diagnoses, requests } = await getConsultationClinicalSelections(params.id);
@@ -67,6 +74,7 @@ export default async function ClinicianConsultationDetailPage({ params }: { para
       notes={notesRows}
       files={files}
       patient={patient[0] || null}
+      patientWhatsappAvailable={patientWhatsappAvailable}
       userId={userId || ""}
       canAssign={canAssign}
       diagnoses={diagnoses}

@@ -14,6 +14,12 @@ import { loadSelectableResources } from "@/lib/catalogue/service";
 import { parseNewPrescriptionFrequency } from "@/lib/prescriptions/frequency";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
 import { validateDateOfBirth } from "@/lib/patient-profile.mjs";
+import {
+  clinicianConsultationMessage,
+  createWhatsAppUrl,
+  normalizeWhatsAppPhoneNumber,
+  patientConsultationMessage,
+} from "@/lib/whatsapp.mjs";
 
 async function getSession() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -676,27 +682,34 @@ export async function getCommunicationLink(consultationId: string) {
   if (rows.length === 0) throw new Error("Consultation not found");
 
   const c = rows[0];
-  const canAccess = c.patientId === session.user.id || c.clinicianId === session.user.id;
-  if (!canAccess) throw new Error("Access denied");
-  const patientName = session.user.role === "patient" ? "Patient" : "A patient";
+  if (session.user.role === "patient") {
+    if (c.patientId !== session.user.id) throw new Error("Access denied");
 
-  const message = encodeURIComponent(
-    `Hello Dr. ${session.user.role === "clinician" ? "Clinician" : ""},\n\n` +
-    `Consultation ID: ${consultationId}\n` +
-    `Patient: ${patientName}\n` +
-    `Consultation Type: ${c.consultationType}\n` +
-    `Chief Complaint: ${c.title}\n` +
-    `Payment Status: ${c.status === "paid" || c.status === "waiting_for_clinician" || c.status === "in_consultation" || c.status === "completed" ? "Paid" : "Pending"}\n\n` +
-    `Thank you.`
-  );
+    const officialNumber = normalizeWhatsAppPhoneNumber(process.env.NEXT_PUBLIC_ONLINEDOC_WHATSAPP_NUMBER);
+    const url = officialNumber
+      ? createWhatsAppUrl(officialNumber, patientConsultationMessage(consultationId))
+      : null;
+    if (!url) return { error: "OnlineDoc WhatsApp contact is not configured." };
+    return { type: "whatsapp" as const, url };
+  }
 
-  // WhatsApp link — replace with future adapter
-  const whatsappUrl = `https://wa.me/?text=${message}`;
+  if (session.user.role !== "clinician" || c.clinicianId !== session.user.id) {
+    throw new Error("Access denied");
+  }
 
-  await db.update(consultations)
-    .set({ communicationLink: whatsappUrl, updatedAt: new Date() })
-    .where(eq(consultations.id, consultationId));
+  const profiles = await db
+    .select({ phoneNumber: patientProfiles.phoneNumber })
+    .from(patientProfiles)
+    .where(eq(patientProfiles.userId, c.patientId))
+    .limit(1);
+  const patientNumber = normalizeWhatsAppPhoneNumber(profiles[0]?.phoneNumber);
+  if (!patientNumber) {
+    return { error: "The patient's profile has no valid phone number. Ask them to add or correct it before contacting them." };
+  }
 
-  revalidatePath(`/dashboard/${session.user.role}/consultations/${consultationId}`);
-  return { type: "whatsapp" as const, url: whatsappUrl };
+  const url = createWhatsAppUrl(patientNumber, clinicianConsultationMessage(consultationId));
+  if (!url) {
+    return { error: "The patient's profile has no valid phone number. Ask them to add or correct it before contacting them." };
+  }
+  return { type: "whatsapp" as const, url };
 }
