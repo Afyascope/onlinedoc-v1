@@ -96,7 +96,7 @@ interface SelectedPrescription {
 }
 
 export function ClinicianConsultationDetailClient({
-  consultation: c, statusHistory, notes, files, patient, userId, canAssign,
+  consultation: c, statusHistory, notes, files, patient, patientWhatsappAvailable, userId, canAssign,
   diagnoses = [], requests = [], prescriptionItems = [],
 }: {
   consultation: Consultation;
@@ -104,6 +104,7 @@ export function ClinicianConsultationDetailClient({
   notes: Note[];
   files: File[];
   patient: Patient | null;
+  patientWhatsappAvailable: boolean;
   userId: string;
   canAssign: boolean;
   diagnoses?: DiagnosisRow[];
@@ -515,7 +516,14 @@ export function ClinicianConsultationDetailClient({
                   </button>
                 )}
                 {(c.status === "in_consultation" || c.status === "waiting_for_clinician") && (
-                  <WhatsAppButton onClick={() => getCommunicationLink(c.id)} label="Contact Patient on WhatsApp" />
+                  <WhatsAppButton
+                    onClick={() => getCommunicationLink(c.id)}
+                    label="Contact Patient on WhatsApp"
+                    disabled={!patientWhatsappAvailable}
+                    disabledMessage={!patientWhatsappAvailable
+                      ? "The patient's profile has no valid phone number. Ask them to add or correct it before contacting them."
+                      : undefined}
+                  />
                 )}
                 {c.status === "in_consultation" && !showComplete && (
                   <button onClick={() => setShowComplete(true)}
