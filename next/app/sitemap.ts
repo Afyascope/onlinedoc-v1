@@ -203,7 +203,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productQuery = {
     status: "published",
     fields: ["slug", "name", "updatedAt"],
-    populate: { seo: { fields: ["metaRobots"] } },
     pagination: { page: 1, pageSize: productPageSize },
   };
   const firstProductPage = await fetchContentType(
