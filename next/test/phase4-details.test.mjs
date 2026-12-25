@@ -83,13 +83,12 @@ test("legal pages and empty library states localize shared chrome", async () => 
   assert.match(ui, /errorTitle: "Hitilafu imetokea"/);
 });
 
-test("marketing route group provides localized loading and error boundaries", async () => {
-  const loading = await source("app/[locale]/(marketing)/loading.tsx");
+test("marketing route group avoids streaming before notFound and keeps localized error boundary", async () => {
   const error = await source("app/[locale]/(marketing)/error.tsx");
 
-  assert.match(loading, /getLocaleFromPathname/);
-  assert.match(loading, /role="status"/);
-  assert.match(loading, /copy\.loading/);
+  await assert.rejects(source("app/[locale]/(marketing)/loading.tsx"), {
+    code: "ENOENT",
+  });
   assert.match(error, /getLocaleFromPathname/);
   assert.match(error, /copy\.errorTitle/);
   assert.match(error, /copy\.tryAgain/);

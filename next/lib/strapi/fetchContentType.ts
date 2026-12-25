@@ -52,6 +52,7 @@ export default async function fetchContentType(
   params: Record<string, unknown> = {},
   spreadData?: boolean,
   fresh?: boolean,
+  options: { throwOnError?: boolean } = {},
 ): Promise<any> {
   // 1. Check if we are in "Draft Mode" (Next.js Preview)
   const { isEnabled } = await draftMode();
@@ -60,7 +61,7 @@ export default async function fetchContentType(
     const queryParams = normalizeLocaleQuery(params);
 
     // 2. CRITICAL FIX: Use the correct Strapi param for previews
-    if (isEnabled) {
+    if (isEnabled && queryParams.status === undefined) {
       queryParams.status = "draft";
     }
 
@@ -83,7 +84,7 @@ export default async function fetchContentType(
       headers: headers,
       ...(isEnabled || fresh
         ? { cache: "no-store" }
-        : { next: { revalidate: 60 } }),
+        : { next: { revalidate: 60, tags: [`strapi:${contentType}`] } }),
     });
 
     if (!response.ok) {
@@ -97,8 +98,8 @@ export default async function fetchContentType(
     return spreadData ? spreadStrapiData(jsonData) : jsonData;
 
   } catch (error) {
-    // Log error but return null so the page doesn't crash entirely (it will trigger 404 in page.tsx)
     console.error("FetchContentTypeError:", error);
+    if (options.throwOnError) throw error;
     return null;
   }
 }

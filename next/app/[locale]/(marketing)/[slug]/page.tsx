@@ -37,6 +37,8 @@ export async function generateMetadata({
       },
     },
     true,
+    undefined,
+    { throwOnError: true },
   );
 
   if (!pageData) {
@@ -79,6 +81,8 @@ export default async function Page({ params }: { params: { locale: string, slug:
       },
     },
     true,
+    undefined,
+    { throwOnError: true },
   );
 
   // 2. Add this Safety Check

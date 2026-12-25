@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: { locale: string; s
       seo: { populate: ["metaImage"] },
       localizations: { fields: ["slug", "locale"] },
     },
-  }, true) as HealthItem | null;
+  }, true, undefined, { throwOnError: true }) as HealthItem | null;
   if (!item) return { title: "Page Not Found", robots: { index: false } };
   // Articles are exposed at both /blog/{slug} (primary) and /health/articles/{slug}
   // (health library mirror). Canonicalize the mirror to the primary blog URL so
@@ -57,7 +57,13 @@ const fieldMap: Record<HealthSection, string[]> = {
 export default async function HealthDetail({ params }: { params: { locale: string; section: string; slug: string } }) {
   const section = sectionFromParam(params.section);
   if (!section) notFound();
-  const item = await fetchContentType(healthSections[section].api, { filters: { slug: params.slug, locale: params.locale } }, true, true) as HealthItem | null;
+  const item = await fetchContentType(
+    healthSections[section].api,
+    { filters: { slug: params.slug, locale: params.locale } },
+    true,
+    true,
+    { throwOnError: true },
+  ) as HealthItem | null;
   if (!item) notFound();
   const localizedSlugs = item.localizations?.reduce(
     (acc: Record<string, string>, localization) => {

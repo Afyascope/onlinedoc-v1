@@ -28,6 +28,8 @@ export async function generateMetadata({
       },
     },
     true,
+    undefined,
+    { throwOnError: true },
   );
 
   if (!article) {
@@ -66,6 +68,7 @@ export default async function SingleArticlePage({
     },
     true,
     true,
+    { throwOnError: true },
   );
 
   if (!article) {

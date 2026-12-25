@@ -21,7 +21,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const pageData = await fetchContentType("products", {
     filters: { slug: params.slug },
-  }, true)
+  }, true, undefined, { throwOnError: true })
 
   if (!pageData) {
     notFound();
@@ -69,7 +69,7 @@ export default async function SingleProductPage({
 }) {
   const product = await fetchCached("products", {
     filters: { slug: params.slug },
-  }, true)
+  }, true, undefined, { throwOnError: true })
 
   if (!product) {
     notFound();
