@@ -16,10 +16,12 @@ test("sitemap includes contact and only lists locales with published FAQs", asyn
   assert.match(sitemap, /faqAlternates\.languages/);
 });
 
-test("sitemap omits noindex products", async () => {
+test("sitemap retains noindex filtering without requesting unsupported Product SEO", async () => {
   const sitemap = await source("app/sitemap.ts");
 
-  assert.match(sitemap, /populate: \{ seo: \{ fields: \["metaRobots"\] \} \}/);
+  const productQuery = sitemap.match(/const productQuery = \{([\s\S]*?)\n  \};/)?.[1];
+  assert.ok(productQuery, "product sitemap query should be defined");
+  assert.doesNotMatch(productQuery, /populate:/);
   assert.match(sitemap, /if \(isNoindex\(product\)\) continue/);
 });
 
