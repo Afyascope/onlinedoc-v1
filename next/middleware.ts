@@ -115,5 +115,5 @@ export function middleware(request: NextRequest) {
 export const config = {
   // Exclude API routes, Next.js internals, and static assets so they are never
   // treated as locale-prefixed pages (and never matched by the [locale] route).
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt|sitemap.xml|images|uploads|logo\\.png|favicon).*)']
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt|sitemap.xml|images|uploads|logo\\.png|og-default\\.png|favicon|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|pdf|woff2?|ttf|otf|txt|xml|webmanifest)$).*)']
 }

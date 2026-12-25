@@ -90,9 +90,13 @@ test("localized detail metadata fetches request localizations explicitly", async
 
 test("products canonicalize to /en with no alternates", async () => {
   const file = await source(SEO_PAGES.productDetail);
+  const metadata = await source("lib/shared/metadata.ts");
 
   assert.match(file, /absoluteUrl\(`\/en\/products\/\$\{params\.slug\}`\)/);
-  assert.match(file, /alternates: \{ canonical \}/);
+  assert.match(file, /canonical,/);
+  assert.match(file, /generateMetadataObject\(pageData\?\.seo/);
+  assert.match(metadata, /canonical \? \{ canonical \} : undefined/);
+  assert.match(metadata, /\.\.\.\(alternates \? \{ alternates \} : \{\}\)/);
   assert.doesNotMatch(file, /routeAlternates|detailAlternates/);
 });
 
@@ -209,11 +213,14 @@ test("structured data is rendered for articles and products", async () => {
   const blogDetail = await source(SEO_PAGES.blogDetail);
   const productDetail = await source(SEO_PAGES.productDetail);
   const jsonLd = await source("components/seo/json-ld.tsx");
+  const offer = await source("lib/seo/product-offer.ts");
 
   assert.match(blogDetail, /ArticleSchema/);
   assert.match(productDetail, /ProductSchema/);
-  // Product offers carry the real price, not a fabricated zero.
-  assert.match(jsonLd, /hasPrice \? \{ price: `\$\{price\}` \} : \{\}/);
+  assert.match(jsonLd, /buildProductOffer\(url, price, priceCurrency, organizationId\)/);
+  assert.doesNotMatch(jsonLd, /availability:|itemCondition:/);
+  assert.match(offer, /Number\.isFinite\(amount\)/);
+  assert.match(offer, /priceCurrency/);
 });
 
 test("preview draft handling is unchanged", async () => {
@@ -270,15 +277,16 @@ test("missing CMS SEO falls back instead of emitting an empty title", async () =
 
   assert.match(metadata, /fallbackTitle\?: string/);
   assert.match(metadata, /fallbackDescription\?: string/);
-  assert.match(metadata, /const title = seo\?\.metaTitle \|\| options\?\.fallbackTitle/);
-  assert.match(metadata, /\.\.\.\(titleValue \? \{ title: titleValue \} : \{\}\)/);
-  assert.match(metadata, /absolute: title/);
+  assert.match(metadata, /resolveMetadataTitle\(seo\?\.metaTitle, options\?\.fallbackTitle, locale\)/);
+  assert.match(metadata, /title,/);
+  assert.match(metadata, /fallbackImage\?: string/);
+  assert.doesNotMatch(metadata, /absolute: title/);
   assert.match(blogIndex, /fallbackTitle:/);
   assert.match(productsIndex, /fallbackTitle:/);
-  assert.match(page, /fallbackTitle: fallbackTitle\(/);
+  assert.match(page, /fallbackTitle: title/);
   assert.match(blogDetail, /fallbackTitle: article\?\.title/);
   assert.match(healthDetail, /fallbackTitle: contentTitle\(/);
-  assert.match(healthDetail, /fallbackDescription: contentDescription\(/);
+  assert.match(healthDetail, /fallbackDescription: contentMetadataDescription\(/);
   assert.match(healthContent, /fallbackDescription: dates\?\.fallbackDescription/);
 });
 
@@ -291,12 +299,13 @@ test("blog index tolerates a missing locale entry instead of crashing", async ()
   assert.match(blogIndex, /blogPage\?\.sub_heading/);
 });
 
-test("articles always expose a schema image and products expose an OG locale", async () => {
+test("article and product schemas avoid generic or unsupported images", async () => {
   const jsonLd = await source("components/seo/json-ld.tsx");
   const productDetail = await source(SEO_PAGES.productDetail);
 
-  assert.match(jsonLd, /image: \[imageUrl \|\| `\$\{siteUrl\}\/og-default\.png`\]/);
-  assert.match(productDetail, /locale: OPEN_GRAPH_LOCALE\.en/);
+  assert.match(jsonLd, /\.\.\.\(imageUrl \? \{ image: \[imageUrl\] \} : \{\}\)/);
+  assert.doesNotMatch(jsonLd, /og-default\.png/);
+  assert.match(productDetail, /generateMetadataObject\(pageData\?\.seo/);
 });
 
 test("legacy CMS links redirect and stale legal labels are normalized", async () => {
@@ -367,11 +376,15 @@ test("robots keeps public crawling open and points to the canonical sitemap", as
   assert.match(robots, /sitemap: `\$\{baseUrl\}\/sitemap\.xml`/);
 });
 
-test("health descriptions fall back to the first content paragraph", async () => {
+test("health metadata uses meaningful fields or a localized topic summary", async () => {
   const healthContent = await source("lib/health/content.ts");
+  const healthDetail = await source(SEO_PAGES.healthDetail);
 
+  assert.match(healthContent, /isMeaningfulMetadataDescription\(description\)/);
+  assert.match(healthContent, /healthDescriptionFallbacks\[section\]\[language\]\(title\)/);
   assert.match(healthContent, /function firstBlockText/);
-  assert.match(healthContent, /firstBlockText\(item\.content\)/);
+  assert.match(healthContent, /export function contentMetadataDescription/);
+  assert.match(healthDetail, /fallbackDescription: contentMetadataDescription\(section, item, params\.locale\)/);
 });
 
 test("sign-up keeps the active locale in its redirect", async () => {

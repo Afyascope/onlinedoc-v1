@@ -2,11 +2,14 @@ import { absoluteMediaUrl } from '../media/absolute-media-url';
 import { siteUrl } from '../config';
 import { isPublicLocale } from '@/i18n.config';
 import { OPEN_GRAPH_LOCALE, type Alternates } from '../seo/alternates';
+import {
+  isMeaningfulMetadataDescription,
+  metadataFallback,
+  resolveMetadataTitle,
+} from '../seo/metadata-quality';
 import type { Metadata } from 'next';
 
 const siteName = "OnlineDoc Healthcare";
-const defaultDescription =
-  "Consult licensed clinicians online, explore a clinician-informed health library, and access digital health products with OnlineDoc Healthcare.";
 
 function defaultSocialImageUrl(): string {
   try {
@@ -98,27 +101,32 @@ export function generateMetadataObject(
     authors?: string[];
     fallbackTitle?: string;
     fallbackDescription?: string;
+    fallbackImage?: string;
+    fallbackImageAlt?: string;
   }
 ) {
   const locale = options?.locale || "en";
+  const defaults = metadataFallback(locale);
   const type = options?.type || "website";
   const canonical = options?.canonical;
   const alternates = options?.alternates ?? (canonical ? { canonical } : undefined);
   const openGraphLocale = isPublicLocale(locale) ? OPEN_GRAPH_LOCALE[locale] : locale;
-  const title = seo?.metaTitle || options?.fallbackTitle || undefined;
-  // CMS titles sometimes already include the brand. Use an absolute title so
-  // the root template does not append "| OnlineDoc Healthcare" a second time.
-  const titleValue = title && /OnlineDoc/i.test(title) ? { absolute: title } : title;
-  const description = seo?.metaDescription || seo?.ogDescription || options?.fallbackDescription || defaultDescription;
+  const title = resolveMetadataTitle(seo?.metaTitle, options?.fallbackTitle, locale);
+  const description = [
+    seo?.metaDescription,
+    seo?.ogDescription,
+    options?.fallbackDescription,
+  ].find(isMeaningfulMetadataDescription) || defaults.description;
   const robots = parseMetaRobots(seo?.metaRobots);
 
-  const ogImageUrl = absoluteMediaUrl(seo?.metaImage?.url);
+  const ogImageUrl = absoluteMediaUrl(seo?.metaImage?.url)
+    || absoluteMediaUrl(options?.fallbackImage);
   const images = ogImageUrl
     ? [{
         url: ogImageUrl,
-        width: seo.metaImage.width || 1200,
-        height: seo.metaImage.height || 630,
-        alt: seo.metaImage.alternativeText || seo?.metaTitle || "",
+        width: seo?.metaImage?.width || 1200,
+        height: seo?.metaImage?.height || 630,
+        alt: seo?.metaImage?.alternativeText || options?.fallbackImageAlt || title,
       }]
     : defaultOpenGraphImages();
 
@@ -129,13 +137,15 @@ export function generateMetadataObject(
   const twitterImages = twitterImageUrl
     ? [{ url: twitterImageUrl }]
     : [{ url: defaultSocialImageUrl() }];
+  const socialTitle = (value: unknown) =>
+    resolveMetadataTitle(value, options?.fallbackTitle, locale) || title;
 
   return {
-    ...(titleValue ? { title: titleValue } : {}),
+    title,
     description,
     ...(robots ? { robots } : {}),
     openGraph: {
-      title: seo?.ogTitle || title || undefined,
+      title: socialTitle(seo?.ogTitle),
       description,
       locale: openGraphLocale,
       type,
@@ -154,8 +164,10 @@ export function generateMetadataObject(
     },
     twitter: {
       card: seo?.twitterCard || 'summary_large_image',
-      title: seo?.twitterTitle || title || undefined,
-      description: seo?.twitterDescription || description,
+      title: socialTitle(seo?.twitterTitle),
+      description: isMeaningfulMetadataDescription(seo?.twitterDescription)
+        ? seo.twitterDescription
+        : description,
       images: twitterImages,
     },
     ...(alternates ? { alternates } : {}),

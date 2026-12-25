@@ -14,11 +14,13 @@ export async function BlogLayout({
   locale,
   breadcrumbs,
   children,
+  relatedContent,
 }: {
   article: Article;
   locale: string;
   breadcrumbs?: Crumb[];
   children: React.ReactNode;
+  relatedContent?: React.ReactNode;
 }) {
   const copy = getPublicUiCopy(locale).marketing;
   const publishedDate = formatLongDate(article.publishedAt, locale);
@@ -114,6 +116,7 @@ export async function BlogLayout({
             </div>
 
           </article>
+          {relatedContent}
         </div>
       </div>
 

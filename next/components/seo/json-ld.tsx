@@ -1,4 +1,5 @@
 import { siteUrl as configuredSiteUrl } from "@/lib/config";
+import { buildProductOffer } from "@/lib/seo/product-offer";
 
 const siteUrl = configuredSiteUrl();
 const organizationId = `${siteUrl}/#organization`;
@@ -83,7 +84,7 @@ export function ArticleSchema({
   inLanguage = "en",
 }: {
   title: string;
-  description: string;
+  description?: string;
   url: string;
   imageUrl?: string;
   datePublished: string;
@@ -95,13 +96,13 @@ export function ArticleSchema({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
-    description,
+    ...(description?.trim() ? { description: description.trim() } : {}),
     url,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": url,
     },
-    image: [imageUrl || `${siteUrl}/og-default.png`],
+    ...(imageUrl ? { image: [imageUrl] } : {}),
     datePublished,
     dateModified: dateModified || datePublished,
     inLanguage,
@@ -131,42 +132,28 @@ export function ProductSchema({
   description,
   url,
   imageUrl,
-  sku,
   price,
   priceCurrency = "KES",
 }: {
   name: string;
-  description: string;
+  description?: string;
   url: string;
   imageUrl?: string;
-  sku?: string;
   price?: number | string | null;
   priceCurrency?: string;
 }) {
-  const hasPrice = price !== undefined && price !== null && `${price}`.trim() !== "";
+  const offer = buildProductOffer(url, price, priceCurrency, organizationId);
 
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
-    description,
+    ...(description?.trim() ? { description: description.trim() } : {}),
     url,
-    ...(sku ? { sku } : {}),
-    brand: {
-      "@type": "Organization",
-      name: siteName,
-    },
+    brand: { "@id": organizationId },
     category: "Digital health products",
-    image: [imageUrl || `${siteUrl}/og-default.png`],
-    offers: {
-      "@type": "Offer",
-      url,
-      ...(hasPrice ? { price: `${price}` } : {}),
-      priceCurrency,
-      availability: "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-      seller: { "@id": organizationId },
-    },
+    ...(imageUrl ? { image: [imageUrl] } : {}),
+    ...(offer ? { offers: offer } : {}),
   };
 
   return <JsonLd id="schema-product" data={schema} />;

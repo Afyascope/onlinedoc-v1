@@ -7,7 +7,8 @@ export const fetchCached = cache(
     params?: Record<string, unknown>,
     spreadData?: boolean,
     fresh?: boolean,
+    options?: { throwOnError?: boolean },
   ): Promise<any> => {
-    return fetchContentType(contentType, params, spreadData, fresh);
+    return fetchContentType(contentType, params, spreadData, fresh, options);
   }
 );

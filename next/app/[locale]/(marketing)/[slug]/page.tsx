@@ -5,6 +5,7 @@ import fetchContentType from '@/lib/strapi/fetchContentType';
 import { fetchCached } from '@/lib/strapi/fetchCached';
 import { generateMetadataObject } from '@/lib/shared/metadata';
 import { detailAlternates } from '@/lib/seo/alternates';
+import { isMeaningfulMetadataDescription } from '@/lib/seo/metadata-quality';
 import { isValidLocale } from '@/lib/i18n/locale';
 import ClientSlugHandler from '../ClientSlugHandler';
 
@@ -37,6 +38,8 @@ export async function generateMetadata({
       },
     },
     true,
+    undefined,
+    { throwOnError: true },
   );
 
   if (!pageData) {
@@ -51,9 +54,15 @@ export async function generateMetadata({
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
-  const fallbackDescription = pageData?.dynamic_zone?.find(
+  const heroDescription = pageData?.dynamic_zone?.find(
     (block: { sub_heading?: string }) => typeof block.sub_heading === "string" && block.sub_heading.trim(),
   )?.sub_heading;
+  const title = fallbackTitle(pageData, humanizedSlug);
+  const fallbackDescription = isMeaningfulMetadataDescription(heroDescription)
+    ? heroDescription
+    : params.locale === "sw"
+      ? `Maelezo kuhusu ${title} kutoka OnlineDoc Healthcare.`
+      : `Explore information about ${title} from OnlineDoc Healthcare.`;
   return generateMetadataObject(seo, {
     locale: params.locale,
     alternates: detailAlternates(pageData?.localizations, {
@@ -61,7 +70,7 @@ export async function generateMetadata({
       slug: params.slug,
       buildPath: (locale, slug) => `/${locale}/${slug}`,
     }),
-    fallbackTitle: fallbackTitle(pageData, humanizedSlug),
+    fallbackTitle: title,
     fallbackDescription,
   });
 }
@@ -79,6 +88,8 @@ export default async function Page({ params }: { params: { locale: string, slug:
       },
     },
     true,
+    undefined,
+    { throwOnError: true },
   );
 
   // 2. Add this Safety Check

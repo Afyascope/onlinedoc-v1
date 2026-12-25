@@ -70,6 +70,12 @@ const nextConfig = {
     // Legacy links still stored in the CMS navigation/footer. These are kept
     // static so they work even when Strapi is unreachable during a build.
     let redirections = [
+      ...["onlinedoc.co.ke", "www.afyascope.co.ke", "afyascope.co.ke"].map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host", value: host }],
+        destination: "https://www.onlinedoc.co.ke/:path*",
+        permanent: true,
+      })),
       { source: "/:locale/product", destination: "/:locale/products", permanent: true },
       { source: "/:locale/policy", destination: "/:locale/privacy-policy", permanent: true },
       { source: "/:locale/terms", destination: "/:locale/terms-of-service", permanent: true },

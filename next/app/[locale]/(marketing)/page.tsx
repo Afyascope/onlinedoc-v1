@@ -8,6 +8,7 @@ import { generateMetadataObject } from '@/lib/shared/metadata';
 import { localizedLocales, routeAlternates } from '@/lib/seo/alternates';
 import { sanitizeProductDynamicZone } from '@/lib/strapi/sanitizeProduct';
 import { isValidLocale } from '@/lib/i18n/locale';
+import { getPublicUiCopy } from '@/lib/i18n/public-ui';
 import ClientSlugHandler from './ClientSlugHandler';
 
 export async function generateMetadata({
@@ -34,6 +35,7 @@ export async function generateMetadata({
   );
 
   const seo = pageData?.seo;
+  const copy = getPublicUiCopy(params.locale).marketing;
   // This localized route exists even when the CMS is temporarily unavailable.
   // Keep its self canonical, while adding cross-language alternates only from
   // real published homepage localizations.
@@ -41,6 +43,8 @@ export async function generateMetadata({
   const metadata = generateMetadataObject(seo, {
     locale: params.locale,
     alternates: routeAlternates(locale => `/${locale}`, params.locale, availableLocales),
+    fallbackTitle: copy.homeTitle,
+    fallbackDescription: copy.homeDescription,
   });
   return metadata;
 }

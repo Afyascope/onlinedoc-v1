@@ -11,11 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#F8FAFC",
     icons: [
       { src: "/favicon.ico", sizes: "any", type: "image/x-icon" },
-      // `app/icon.tsx` generates the brand icon and is served at /icon. The
-      // previous "/icon.svg" reference had no matching static route, so the
-      // browser request fell through to the [locale] route and rendered the
-      // homepage with locale=icon.svg.
-      { src: "/icon", sizes: "any", type: "image/png" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
   };
 }

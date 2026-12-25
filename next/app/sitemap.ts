@@ -33,6 +33,7 @@ async function fetchLocaleCollection(
 ): Promise<Array<Record<string, any>>> {
   try {
     const response = await fetchContentType(contentType, {
+      status: "published",
       filters: { locale },
       fields: "slug,updatedAt",
       // Explicit populate disables the global deepPopulate middleware so the
@@ -58,6 +59,7 @@ async function fetchFaqLocales() {
     i18n.locales.map(async locale => {
       try {
         const response = await fetchContentType("faqs", {
+          status: "published",
           filters: { locale },
           fields: ["locale"],
           pagination: { limit: 1 },
@@ -196,30 +198,53 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Products are not localized: single canonical entry under the default locale.
-  try {
-    const products = await fetchContentType("products", {
-      fields: "slug,name,updatedAt",
-      populate: { seo: { fields: ["metaRobots"] } },
-    });
-    const list = products?.data;
-    const productList = Array.isArray(list) ? list : list ? [list] : [];
-    for (const product of productList) {
-      const slug = product?.slug;
-      if (!slug || isPlaceholder(product)) continue;
-      if (isNoindex(product)) continue;
-      addEntry(
-        `${baseUrl}/${i18n.defaultLocale}/products/${slug}`,
-        {},
-        0.6,
-        "monthly",
-        toDate(product?.updatedAt),
-      );
-    }
-  } catch (error) {
-    console.warn(
-      `sitemap: failed to fetch products:`,
-      error instanceof Error ? error.message : "unknown error",
+  // Products are not localized: list published canonical entries under `en` only.
+  const productPageSize = 100;
+  const productQuery = {
+    status: "published",
+    fields: ["slug", "name", "updatedAt"],
+    populate: { seo: { fields: ["metaRobots"] } },
+    pagination: { page: 1, pageSize: productPageSize },
+  };
+  const firstProductPage = await fetchContentType(
+    "products",
+    productQuery,
+    false,
+    false,
+    { throwOnError: true },
+  );
+  const productList: Array<Record<string, any>> = Array.isArray(firstProductPage?.data)
+    ? [...firstProductPage.data]
+    : firstProductPage?.data
+      ? [firstProductPage.data]
+      : [];
+  const pageCount = Number(firstProductPage?.meta?.pagination?.pageCount) || 1;
+
+  for (let page = 2; page <= pageCount; page += 1) {
+    const productPage = await fetchContentType(
+      "products",
+      {
+        ...productQuery,
+        pagination: { page, pageSize: productPageSize },
+      },
+      false,
+      false,
+      { throwOnError: true },
+    );
+    if (Array.isArray(productPage?.data)) productList.push(...productPage.data);
+    else if (productPage?.data) productList.push(productPage.data);
+  }
+
+  for (const product of productList) {
+    const slug = product?.slug;
+    if (!slug || isPlaceholder(product)) continue;
+    if (isNoindex(product)) continue;
+    addEntry(
+      `${baseUrl}/${i18n.defaultLocale}/products/${slug}`,
+      {},
+      0.6,
+      "monthly",
+      toDate(product?.updatedAt),
     );
   }
 
