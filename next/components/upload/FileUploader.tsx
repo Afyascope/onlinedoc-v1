@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { MediaImage } from "@/components/ui/media-image";
 import { cn } from "@/lib/utils";
+import { getLocaleFromPathname } from "@/lib/locale-path.mjs";
 import { IconUpload, IconX } from "@tabler/icons-react";
 
 interface UploadedFile {
@@ -39,7 +40,8 @@ export function FileUploader({ onFilesChange, existing = [], accept = ".jpg,.jpe
       formData.append("file", selected[i]);
 
       try {
-        const res = await fetch("/api/upload", { method: "POST", body: formData });
+        const locale = getLocaleFromPathname(window.location.pathname) ?? "en";
+        const res = await fetch(`/api/upload?locale=${locale}`, { method: "POST", body: formData });
         const data = await res.json();
         if (data.fileUrl) newFiles.push(data);
       } catch {

@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "consent_documents",
+  "info": {
+    "singularName": "consent-document",
+    "pluralName": "consent-documents",
+    "displayName": "Consent Documents",
+    "description": "Patient consent and data protection agreements shown in the patient portal."
+  },
+  "options": { "draftAndPublish": true },
+  "pluginOptions": { "i18n": { "localized": true } },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "version": {
+      "type": "string",
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": false } }
+    },
+    "introduction": {
+      "type": "text",
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": true } }
+    },
+    "sections": {
+      "type": "component",
+      "component": "shared.consent-section",
+      "repeatable": true,
+      "required": true,
+      "min": 1
+    },
+    "effectiveDate": {
+      "type": "date",
+      "required": true,
+      "pluginOptions": { "i18n": { "localized": false } }
+    },
+    "isActive": {
+      "type": "boolean",
+      "required": true,
+      "default": false,
+      "pluginOptions": { "i18n": { "localized": false } }
+    }
+  }
+}

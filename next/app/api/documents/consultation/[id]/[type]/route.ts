@@ -35,17 +35,26 @@ import {
 } from "@/lib/catalogue/documents/data";
 import { renderClinicalDocument } from "@/lib/catalogue/documents/pdf";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
+import { assertPatientConsent, resolveConsentLocaleFromRequest } from "@/lib/consent/server";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: { id: string; type: string } },
 ) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
     return NextResponse.json({ error: "Complete your patient profile to access documents" }, { status: 403 });
+  }
+  try {
+    await assertPatientConsent(session.user, resolveConsentLocaleFromRequest(request));
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Accept the Patient Consent and Agreement to access documents" },
+      { status: 403 },
+    );
   }
   if (!isDocumentType(params.type)) return NextResponse.json({ error: "Unknown document type" }, { status: 404 });
 

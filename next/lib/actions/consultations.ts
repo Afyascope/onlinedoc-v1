@@ -13,6 +13,7 @@ import { consultationFee } from "@/lib/config";
 import { loadSelectableResources } from "@/lib/catalogue/service";
 import { parseNewPrescriptionFrequency } from "@/lib/prescriptions/frequency";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
+import { assertPatientConsent, getRequestConsentLocale } from "@/lib/consent/server";
 import { validateDateOfBirth } from "@/lib/patient-profile.mjs";
 import {
   clinicianConsultationMessage,
@@ -27,6 +28,9 @@ async function getSession() {
   if (session.user.role === "clinician" && getClinicianStatus(session.user) !== "APPROVED") throw new Error("Clinician approval required");
   if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
     throw new Error("Complete your patient profile before using patient features");
+  }
+  if (session.user.role === "patient") {
+    await assertPatientConsent(session.user, await getRequestConsentLocale());
   }
   return session;
 }

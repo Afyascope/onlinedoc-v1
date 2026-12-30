@@ -5,11 +5,20 @@ import crypto from "crypto";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { MAX_UPLOAD_BYTES, extensionForMime } from "@/lib/upload/safe-file";
+import { assertPatientConsent, resolveConsentLocaleFromRequest } from "@/lib/consent/server";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    await assertPatientConsent(session.user, resolveConsentLocaleFromRequest(request));
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Accept the Patient Consent and Agreement to upload files" },
+      { status: 403 },
+    );
   }
 
   try {

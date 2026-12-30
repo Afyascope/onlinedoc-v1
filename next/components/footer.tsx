@@ -50,6 +50,7 @@ const ensureLegalLinks = (links?: { text: string; URL?: string }[]) => {
     ...(!labels.has("privacy policy") ? [{ text: "Privacy Policy", URL: "/privacy-policy" }] : []),
     ...(!labels.has("terms of service") ? [{ text: "Terms of Service", URL: "/terms-of-service" }] : []),
     ...(!labels.has("medical disclaimer") ? [{ text: "Medical Disclaimer", URL: "/terms-of-service#medical-disclaimer" }] : []),
+    ...(!labels.has("patient consent") ? [{ text: "Patient Consent", URL: "/consent" }] : []),
   ];
 };
 
@@ -68,7 +69,9 @@ const LinkSection = ({ links, locale }: { links?: { text: string; URL?: string }
             ? `/${locale}/terms-of-service#medical-disclaimer`
             : label === "cookie policy"
               ? `/${locale}/privacy-policy`
-              : null;
+              : label === "patient consent"
+                ? `/${locale}/consent`
+                : null;
       const rawUrl = link.URL || "/";
       const isExternal = /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("//");
       const href = legalPath ?? (isExternal ? rawUrl : localizedPath(locale, rawUrl));

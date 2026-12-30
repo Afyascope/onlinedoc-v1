@@ -483,3 +483,31 @@ export const consultationDocuments = pgTable("consultation_documents", {
 }, (table) => [
   index("consultation_documents_consultation_type_idx").on(table.consultationId, table.documentType),
 ]);
+
+export const consentAcceptances = pgTable("consent_acceptances", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  documentId: text("document_id").notNull(),
+  documentVersion: text("document_version").notNull(),
+  locale: text("locale").notNull(),
+  contentHash: text("content_hash").notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+  status: text("status").notNull().default("accepted"),
+}, (table) => [
+  uniqueIndex("consent_acceptances_patient_document_version_idx").on(table.patientId, table.documentId, table.documentVersion),
+  index("consent_acceptances_patient_idx").on(table.patientId),
+]);
+
+export const patientOptionalConsents = pgTable("patient_optional_consents", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  permission: text("permission").notNull(),
+  granted: boolean("granted").notNull().default(false),
+  grantedAt: timestamp("granted_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("patient_optional_consents_patient_permission_idx").on(table.patientId, table.permission),
+  index("patient_optional_consents_patient_idx").on(table.patientId),
+]);

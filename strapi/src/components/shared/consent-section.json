@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_shared_consent_sections",
+  "info": {
+    "displayName": "Consent Section",
+    "icon": "file"
+  },
+  "options": {},
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "required": true
+    },
+    "content": {
+      "type": "blocks",
+      "required": true
+    },
+    "displayOrder": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    }
+  }
+}

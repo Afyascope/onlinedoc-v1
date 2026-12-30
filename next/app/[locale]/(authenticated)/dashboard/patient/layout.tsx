@@ -7,6 +7,8 @@ import { patientProfiles } from "@/db/schema";
 import { getDashboardPath } from "@/lib/clinician-status";
 import { isPatientProfileComplete } from "@/lib/patient-profile.mjs";
 import { localizedPath } from "@/lib/locale-path.mjs";
+import { getConsentGate, getOptionalConsentState } from "@/lib/consent/server";
+import { MandatoryConsentModal } from "@/components/consent/MandatoryConsentModal";
 
 export default async function PatientDashboardLayout({
   children,
@@ -50,5 +52,27 @@ export default async function PatientDashboardLayout({
     redirect(localizedPath(params.locale, "/complete-profile"));
   }
 
-  return children;
+  const consentGate = await getConsentGate(currentUser, params.locale, { fresh: true });
+  if (consentGate.state === "accepted") return children;
+
+  const optionalPermissions = await getOptionalConsentState(currentUser.id);
+
+  if (consentGate.state === "unavailable") {
+    return (
+      <MandatoryConsentModal
+        status="unavailable"
+        permissions={optionalPermissions}
+        locale={params.locale}
+      />
+    );
+  }
+
+  return (
+    <MandatoryConsentModal
+      status="required"
+      document={consentGate.document}
+      permissions={optionalPermissions}
+      locale={params.locale}
+    />
+  );
 }

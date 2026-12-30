@@ -1,8 +1,10 @@
 "use client";
 
 import { IconDownload } from "@tabler/icons-react";
+import { usePathname } from "next/navigation";
 import { useAuthRequired } from "@/hooks/useAuthRequired";
 import { AuthRequiredDialog } from "@/components/auth/AuthRequiredDialog";
+import { getLocaleFromPathname } from "@/lib/locale-path.mjs";
 
 interface Props {
   orderItemId: string;
@@ -16,7 +18,8 @@ export function DownloadButton({ orderItemId, className = "" }: Props) {
     requireAuth,
     closeAuthDialog,
   } = useAuthRequired();
-  const href = `/api/download/${orderItemId}`;
+  const locale = getLocaleFromPathname(usePathname()) ?? "en";
+  const href = `/api/download/${orderItemId}?locale=${locale}`;
 
   const handleClick = async (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
