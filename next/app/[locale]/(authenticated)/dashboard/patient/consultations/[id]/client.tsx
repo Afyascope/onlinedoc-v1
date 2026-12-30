@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { DashboardHeader } from "@/components/dashboard/Header";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
@@ -9,6 +10,7 @@ import { PaymentStatusBadge } from "@/components/consultations/PaymentStatusBadg
 import { ConsultationTimeline } from "@/components/consultations/ConsultationTimeline";
 import { WhatsAppButton } from "@/components/consultations/WhatsAppButton";
 import { getCommunicationLink } from "@/lib/actions/consultations";
+import { getLocaleFromPathname } from "@/lib/locale-path.mjs";
 import { normalizeWhatsAppPhoneNumber } from "@/lib/whatsapp.mjs";
 import { format } from "date-fns";
 import {
@@ -163,8 +165,9 @@ export function PatientConsultationDetailClient({
 }
 
 function DocumentLink({ id, type, label, icon }: { id: string; type: string; label: string; icon: React.ReactNode }) {
+  const locale = getLocaleFromPathname(usePathname()) ?? "en";
   return (
-    <a href={`/api/documents/consultation/${id}/${type}`} target="_blank" rel="noopener noreferrer"
+    <a href={`/api/documents/consultation/${id}/${type}?locale=${locale}`} target="_blank" rel="noopener noreferrer"
       className="flex items-center gap-2 p-2.5 rounded-xl border border-border hover:border-brand/30 hover:bg-brand/5 transition-colors">
       <span className="text-brand">{icon}</span>
       <span className="flex-1 text-xs font-medium text-neutral-700">{label}</span>

@@ -386,6 +386,21 @@ export interface SharedButton extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedConsentSection extends Struct.ComponentSchema {
+  collectionName: 'components_shared_consent_sections';
+  info: {
+    displayName: 'Consent Section';
+    icon: 'file';
+  };
+  attributes: {
+    content: Schema.Attribute.Blocks & Schema.Attribute.Required;
+    displayOrder: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<0>;
+    heading: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 export interface SharedForm extends Struct.ComponentSchema {
   collectionName: 'components_shared_forms';
   info: {
@@ -547,6 +562,7 @@ declare module '@strapi/strapi' {
       'items.left-navbar-items': ItemsLeftNavbarItems;
       'items.ray-items': ItemsRayItems;
       'shared.button': SharedButton;
+      'shared.consent-section': SharedConsentSection;
       'shared.form': SharedForm;
       'shared.launches': SharedLaunches;
       'shared.link': SharedLink;

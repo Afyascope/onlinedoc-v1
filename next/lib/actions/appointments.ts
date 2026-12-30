@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import { appUrl, sendEmail } from "@/lib/email/send";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
+import { assertPatientConsent, getRequestConsentLocale } from "@/lib/consent/server";
 
 export async function bookAppointment(data: {
   clinicianId: string;
@@ -22,6 +23,13 @@ export async function bookAppointment(data: {
   if (session.user.role !== "patient") return { error: "Patient access required" };
   if (!(await hasCompletedPatientProfile(session.user))) {
     return { error: "Complete your patient profile before booking an appointment." };
+  }
+  try {
+    await assertPatientConsent(session.user, await getRequestConsentLocale());
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Accept the Patient Consent and Agreement before booking an appointment.",
+    };
   }
 
   const clinicianRows = await db
@@ -62,6 +70,14 @@ export async function bookAppointment(data: {
 export async function getAvailableClinicians() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user?.id) return [];
+  if (session.user.role === "patient") {
+    if (!(await hasCompletedPatientProfile(session.user))) return [];
+    try {
+      await assertPatientConsent(session.user, await getRequestConsentLocale());
+    } catch {
+      return [];
+    }
+  }
   const clinicians = await db
     .select({ id: user.id, name: user.name })
     .from(user)

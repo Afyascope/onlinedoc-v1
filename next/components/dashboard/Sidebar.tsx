@@ -32,6 +32,7 @@ import {
   IconChartBar,
   IconHistory,
   IconDatabase,
+  IconFileCheck,
 } from "@tabler/icons-react";
 
 interface NavItem {
@@ -51,6 +52,7 @@ const navConfig: Record<UserRole, NavItem[]> = {
     { label: "Library", href: "/dashboard/patient/library", icon: <IconBooks size={20} /> },
     { label: "Orders", href: "/dashboard/patient/orders", icon: <IconShoppingCart size={20} /> },
     { label: "Notifications", href: "/dashboard/notifications", icon: <IconBell size={20} /> },
+    { label: "Consent", href: "/dashboard/patient/consent", icon: <IconFileCheck size={20} /> },
     { label: "Profile", href: "/dashboard/patient/profile", icon: <IconUser size={20} /> },
   ],
   clinician: [

@@ -8,6 +8,7 @@ import fetchContentType from "@/lib/strapi/fetchContentType";
 import { apiUrl } from "@/lib/config";
 import { getPrivateProductFile, privateProductStorageConfigured } from "@/lib/storage/product-files";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
+import { assertPatientConsent, resolveConsentLocaleFromRequest } from "@/lib/consent/server";
 
 function sanitizeFilename(name: string): string {
   return name.replace(/["\r\n\\]/g, "_");
@@ -25,6 +26,14 @@ export async function GET(
   }
   if (session.user.role === "patient" && !(await hasCompletedPatientProfile(session.user))) {
     return new Response("Complete your patient profile to download products", { status: 403 });
+  }
+  try {
+    await assertPatientConsent(session.user, resolveConsentLocaleFromRequest(request));
+  } catch (error) {
+    return new Response(
+      error instanceof Error ? error.message : "Accept the Patient Consent and Agreement to download products",
+      { status: 403 },
+    );
   }
 
   const itemRows = await db
