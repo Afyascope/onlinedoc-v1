@@ -125,6 +125,14 @@ type PublicUiCopy = {
     closeMenu: string;
     languageLabel: string;
     languageUnavailable: string;
+    login: string;
+    register: string;
+    dashboard: string;
+    accountMenu: string;
+    accountLoading: string;
+    signOut: string;
+    signingOut: string;
+    signOutError: string;
     notFoundTitle: string;
     notFoundBody: string;
     backToHome: string;
@@ -146,6 +154,14 @@ const copy: Record<Locale, PublicUiCopy> = {
       closeMenu: "Close menu",
       languageLabel: "Language",
       languageUnavailable: "unavailable",
+      login: "Login",
+      register: "Register",
+      dashboard: "Dashboard",
+      accountMenu: "Account menu",
+      accountLoading: "Loading account",
+      signOut: "Sign out",
+      signingOut: "Signing out...",
+      signOutError: "We couldn't sign you out. Please try again.",
       notFoundTitle: "Page not found",
       notFoundBody: "The page you are looking for does not exist or has been moved.",
       backToHome: "Back to home",
@@ -285,6 +301,14 @@ const copy: Record<Locale, PublicUiCopy> = {
       closeMenu: "Funga menyu",
       languageLabel: "Lugha",
       languageUnavailable: "haipatikani",
+      login: "Ingia",
+      register: "Jisajili",
+      dashboard: "Dashibodi",
+      accountMenu: "Menyu ya akaunti",
+      accountLoading: "Inapakia akaunti",
+      signOut: "Toka",
+      signingOut: "Inatoka...",
+      signOutError: "Hatukuweza kukutoa. Tafadhali jaribu tena.",
       notFoundTitle: "Ukurasa haukupatikana",
       notFoundBody: "Ukurasa unaoutafuta haupo au umehamishwa.",
       backToHome: "Rudi mwanzo",

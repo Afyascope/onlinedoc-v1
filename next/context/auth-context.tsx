@@ -80,9 +80,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    await authClient.signOut();
+    const { error } = await authClient.signOut();
+    if (error) {
+      throw new Error(error.message || "Unable to sign out");
+    }
     setUser(null);
     setSession(null);
+    setIsLoading(false);
   };
 
   const value: AuthContextValue = {

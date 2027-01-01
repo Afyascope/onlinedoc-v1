@@ -1,13 +1,12 @@
 "use client";
 import { Logo } from "@/components/logo";
-import { Button } from "@/components/elements/button";
 import { NavbarItem } from "./navbar-item";
 import { useMotionValueEvent, useScroll, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
-import { Link } from "next-view-transitions";
 import { LocaleSwitcher } from "../locale-switcher";
 import { healthLabel } from "@/lib/health/content";
 import { localizedPath } from "@/lib/locale-path.mjs";
+import { DesktopAuthNavigation } from "./auth-navigation";
 
 type NavItem = {
   URL: string;
@@ -55,19 +54,7 @@ export const DesktopNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale 
       </div>
       <div className="flex items-center gap-2">
         <LocaleSwitcher currentLocale={locale} />
-
-        {rightNavbarItems.map((item, index) => (
-          <Button
-            key={`${item.text}-${item.URL}`}
-            variant={index === rightNavbarItems.length - 1 ? "primary" : "simple"}
-            as={Link}
-            href={item.URL.startsWith("http") ? item.URL : localizedPath(locale, item.URL)}
-            target={item.target}
-            rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-          >
-            {item.text}
-          </Button>
-        ))}
+        <DesktopAuthNavigation locale={locale} rightNavbarItems={rightNavbarItems} />
       </div>
     </motion.div>
   );

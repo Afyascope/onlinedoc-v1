@@ -10,6 +10,8 @@ import { LocaleSwitcher } from "../locale-switcher";
 import { healthLabel } from "@/lib/health/content";
 import { localizedPath } from "@/lib/locale-path.mjs";
 import { getPublicUiCopy } from "@/lib/i18n/public-ui";
+import { authActionForUrl } from "@/lib/navbar-auth.mjs";
+import { useNavbarAuth } from "./use-navbar-auth";
 
 type NavItem = {
   URL: string;
@@ -33,6 +35,18 @@ export const MobileNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale }
   const pathname = usePathname();
   const copy = getPublicUiCopy(locale).common;
   const closeMenu = useCallback(() => setOpen(false), []);
+  const {
+    user,
+    isLoading,
+    isAuthenticated,
+    dashboardHref,
+    isSigningOut,
+    signOutError,
+    signOut,
+  } = useNavbarAuth(locale, closeMenu);
+  const visibleRightNavbarItems = isAuthenticated || isLoading
+    ? rightNavbarItems.filter((item) => !authActionForUrl(item.URL))
+    : rightNavbarItems;
 
   useEffect(() => {
     setOpen(false);
@@ -165,10 +179,10 @@ export const MobileNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale }
           </div>
 
           <div className="mt-auto flex w-full flex-col gap-2 pt-8">
-            {rightNavbarItems.map((item, index) => (
+            {visibleRightNavbarItems.map((item, index) => (
               <Button
                 key={`mobile-action-${index}-${item.text}`}
-                variant={index === rightNavbarItems.length - 1 ? "primary" : "outline"}
+                variant={index === visibleRightNavbarItems.length - 1 ? "primary" : "outline"}
                 as={Link}
                 href={hrefFor(item.URL)}
                 target={item.target}
@@ -179,6 +193,63 @@ export const MobileNavbar = ({ leftNavbarItems, rightNavbarItems, logo, locale }
                 {item.text}
               </Button>
             ))}
+            {isLoading ? (
+              <span
+                role="status"
+                aria-label={copy.accountLoading}
+                className="h-12 w-full rounded-xl bg-neutral-100"
+              />
+            ) : isAuthenticated && user && dashboardHref ? (
+              <div className="w-full rounded-2xl border border-border bg-white p-4">
+                <p className="truncate text-sm font-semibold text-primary">{user.name}</p>
+                <p className="truncate text-xs text-neutral-600">{user.email}</p>
+                <Link
+                  href={dashboardHref}
+                  onClick={closeMenu}
+                  className="mt-3 flex min-h-11 w-full items-center rounded-xl px-2 text-sm font-semibold text-primary hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  {copy.dashboard}
+                </Link>
+                <button
+                  type="button"
+                  disabled={isSigningOut}
+                  onClick={() => void signOut()}
+                  className="mt-1 flex min-h-11 w-full items-center rounded-xl px-2 text-left text-sm font-semibold text-primary hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-wait disabled:opacity-60"
+                >
+                  {isSigningOut ? copy.signingOut : copy.signOut}
+                </button>
+                {signOutError ? (
+                  <p role="alert" className="mt-2 text-xs font-medium text-error">
+                    {signOutError}
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <>
+                {!rightNavbarItems.some((item) => authActionForUrl(item.URL) === "login") ? (
+                  <Button
+                    variant="outline"
+                    as={Link}
+                    href={localizedPath(locale, "/login")}
+                    onClick={closeMenu}
+                    className="w-full"
+                  >
+                    {copy.login}
+                  </Button>
+                ) : null}
+                {!rightNavbarItems.some((item) => authActionForUrl(item.URL) === "register") ? (
+                  <Button
+                    variant="primary"
+                    as={Link}
+                    href={localizedPath(locale, "/register")}
+                    onClick={closeMenu}
+                    className="w-full"
+                  >
+                    {copy.register}
+                  </Button>
+                ) : null}
+              </>
+            )}
           </div>
         </div>,
         document.body,
