@@ -211,12 +211,32 @@ export const consultationFiles = pgTable("consultation_files", {
   id: text("id").primaryKey(),
   consultationId: text("consultation_id").notNull().references(() => consultations.id, { onDelete: "cascade" }),
   fileName: text("file_name").notNull(),
-  fileUrl: text("file_url").notNull(),
+  fileUrl: text("file_url"),
+  objectKey: text("object_key").unique(),
   fileType: text("file_type").notNull(),
   fileSize: integer("file_size"),
   uploadedBy: text("uploaded_by").notNull().references(() => user.id),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const patientFileUploads = pgTable(
+  "patient_file_uploads",
+  {
+    id: text("id").primaryKey(),
+    ownerId: text("owner_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    objectKey: text("object_key").notNull().unique(),
+    fileName: text("file_name").notNull(),
+    fileType: text("file_type").notNull(),
+    fileSize: integer("file_size").notNull(),
+    status: text("status").notNull().default("uploading"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull(),
+  },
+  (table) => [
+    index("patient_file_uploads_owner_status_idx").on(table.ownerId, table.status),
+    index("patient_file_uploads_expiry_idx").on(table.expiresAt),
+  ],
+);
 
 export const notifications = pgTable("notifications", {
   id: text("id").primaryKey(),

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createConsultation } from "@/lib/actions/consultations";
-import { FileUploader } from "@/components/upload/FileUploader";
+import { FileUploader, type UploadedFile } from "@/components/upload/FileUploader";
 
 const CONSULTATION_TYPES = [
   { value: "general", label: "General Consultation" },
@@ -18,7 +18,7 @@ export function ConsultationForm({ onSuccess }: { onSuccess: (consultationId: st
     durationOfIllness: "",
     medicalHistory: "",
   });
-  const [files, setFiles] = useState<any[]>([]);
+  const [files, setFiles] = useState<UploadedFile[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -29,7 +29,10 @@ export function ConsultationForm({ onSuccess }: { onSuccess: (consultationId: st
     setError("");
 
     try {
-      const result = await createConsultation(form);
+      const result = await createConsultation({
+        ...form,
+        uploadedFileIds: files.map((file) => file.id),
+      });
       if (result.consultationId) {
         onSuccess(result.consultationId);
       }
@@ -116,7 +119,7 @@ export function ConsultationForm({ onSuccess }: { onSuccess: (consultationId: st
         </div>
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
 
       <button
         type="submit"

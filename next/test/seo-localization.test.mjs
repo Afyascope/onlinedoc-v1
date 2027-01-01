@@ -94,7 +94,7 @@ test("products canonicalize to /en with no alternates", async () => {
 
   assert.match(file, /absoluteUrl\(`\/en\/products\/\$\{params\.slug\}`\)/);
   assert.match(file, /canonical,/);
-  assert.match(file, /generateMetadataObject\(pageData\?\.seo/);
+  assert.match(file, /generateMetadataObject\(undefined/);
   assert.match(metadata, /canonical \? \{ canonical \} : undefined/);
   assert.match(metadata, /\.\.\.\(alternates \? \{ alternates \} : \{\}\)/);
   assert.doesNotMatch(file, /routeAlternates|detailAlternates/);
@@ -305,7 +305,7 @@ test("article and product schemas avoid generic or unsupported images", async ()
 
   assert.match(jsonLd, /\.\.\.\(imageUrl \? \{ image: \[imageUrl\] \} : \{\}\)/);
   assert.doesNotMatch(jsonLd, /og-default\.png/);
-  assert.match(productDetail, /generateMetadataObject\(pageData\?\.seo/);
+  assert.match(productDetail, /generateMetadataObject\(undefined/);
 });
 
 test("legacy CMS links redirect and stale legal labels are normalized", async () => {

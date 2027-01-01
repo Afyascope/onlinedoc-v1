@@ -69,8 +69,10 @@ test("page metadata and structured data use canonical, content-specific social i
   assert.match(article, /fallbackImage: article\?\.image\?\.url/);
   assert.match(article, /fallbackImageAlt: article\?\.image\?\.alternativeText/);
   assert.match(article, /image: \{ fields: \["url", "alternativeText", "width", "height"\] \}/);
+  assert.match(article, /seo: \{ populate: \["metaImage"\] \}/);
   assert.match(product, /fallbackImage: pageData\?\.images\?\.\[0\]\?\.url/);
-  assert.match(product, /seo: \{ populate: \["metaImage"\] \}/);
+  assert.match(product, /generateMetadataObject\(undefined/);
+  assert.doesNotMatch(product, /seo: \{ populate: \["metaImage"\] \}/);
   assert.match(product, /images: \{ fields: \["url", "alternativeText", "width", "height"\] \}/);
   assert.doesNotMatch(product, /sku=\{product\.slug\}/);
   assert.match(product, /canonicalProductUrl/);
@@ -93,7 +95,7 @@ test("article links use published CMS relationships and respect the active local
   assert.match(article, /locale=\{params\.locale\}/);
   assert.match(article, /conditions: \{\s*fields:/);
   assert.match(article, /localizations: \{ fields: \["slug", "locale"\] \}/);
-  assert.match(article, /categories: \{ fields: \["name", "slug"\] \}/);
+  assert.match(article, /categories: \{ fields: \["name"\] \}/);
   assert.match(layout, /\{relatedContent\}/);
   assert.match(healthCard, /contentDescription\(section, item\)/);
 });

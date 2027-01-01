@@ -34,7 +34,8 @@ test("CMS robots directives are converted into Next.js metadata", async () => {
   assert.match(metadata, /case 'nofollow':\s*robots\.follow = false/);
   assert.match(metadata, /const robots = parseMetaRobots\(seo\?\.metaRobots\)/);
   assert.match(metadata, /\.\.\.\(robots \? \{ robots \} : \{\}\)/);
-  assert.match(product, /generateMetadataObject\(pageData\?\.seo/);
+  assert.match(product, /generateMetadataObject\(undefined/);
+  assert.doesNotMatch(product, /seo:\s*\{\s*populate:\s*\["metaImage"\]\s*\}/);
 });
 
 test("FAQ structured data matches the visible FAQ questions and answers", async () => {

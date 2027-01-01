@@ -23,7 +23,6 @@ export async function generateMetadata({
   const pageData = await fetchContentType("products", {
     filters: { slug: params.slug },
     populate: {
-      seo: { populate: ["metaImage"] },
       images: { fields: ["url", "alternativeText", "width", "height"] },
     },
   }, true, undefined, { throwOnError: true })
@@ -35,7 +34,7 @@ export async function generateMetadata({
   // Products are not localized: the same entry is served under every locale
   // prefix, so it is canonicalized to the default-locale URL with no hreflang.
   const canonical = absoluteUrl(`/en/products/${params.slug}`);
-  return generateMetadataObject(pageData?.seo, {
+  return generateMetadataObject(undefined, {
     locale: "en",
     canonical,
     fallbackTitle: pageData?.name,
@@ -56,6 +55,34 @@ export default async function SingleProductPage({
 }) {
   const product = await fetchCached("products", {
     filters: { slug: params.slug },
+    populate: {
+      images: { fields: ["url", "alternativeText", "width", "height", "mime", "ext"] },
+      file: { fields: ["url", "mime", "ext"] },
+      perks: { fields: ["text"] },
+      categories: { fields: ["name"] },
+      dynamic_zone: {
+        on: {
+          "dynamic-zone.related-products": {
+            fields: ["heading", "sub_heading"],
+            populate: {
+              products: {
+                fields: ["name", "slug", "description", "price", "featured"],
+                populate: {
+                  images: { fields: ["url", "alternativeText", "mime", "ext"] },
+                  file: { fields: ["url", "mime", "ext"] },
+                  categories: { fields: ["name"] },
+                },
+              },
+              CTA: true,
+            },
+          },
+          "dynamic-zone.cta": {
+            fields: ["heading", "sub_heading"],
+            populate: { CTAs: true },
+          },
+        },
+      },
+    },
   }, true, undefined, { throwOnError: true })
 
   if (!product) {
@@ -67,8 +94,7 @@ export default async function SingleProductPage({
   const clientProduct = toClientProduct(product);
   const clientDynamicZone = sanitizeProductDynamicZone(product.dynamic_zone);
 
-  const productSeo = (product as { seo?: any }).seo;
-  const productImage = productSeo?.metaImage?.url || product.images?.[0]?.url;
+  const productImage = product.images?.[0]?.url;
   const canonicalProductUrl = absoluteUrl(`/en/products/${params.slug}`);
   const breadcrumbs = [
     {

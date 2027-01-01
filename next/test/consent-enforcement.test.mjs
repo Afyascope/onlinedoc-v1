@@ -66,7 +66,6 @@ test("patient server actions and protected API routes enforce consent after prof
   const apiFiles = [
     "app/api/download/[orderItemId]/route.ts",
     "app/api/documents/consultation/[id]/[type]/route.ts",
-    "app/api/upload/route.ts",
   ];
   for (const path of apiFiles) {
     const text = await source(path);
@@ -77,6 +76,13 @@ test("patient server actions and protected API routes enforce consent after prof
     );
     assert.match(text, /status: 403/, `${path} must deny access with 403`);
   }
+  const uploadAuthorization = await source("lib/patient-files/authorize-patient.ts");
+  assert.match(
+    uploadAuthorization,
+    /assertPatientConsent\(session\.user, resolveConsentLocaleFromRequest\(request\)\)/,
+    "patient upload operations must retain locale-aware consent enforcement",
+  );
+  assert.match(uploadAuthorization, /status: 403/);
 });
 
 test("consent acceptance upserts by document identity and optional permissions stay independent", async () => {
@@ -133,7 +139,7 @@ test("public and patient consent surfaces are wired with unavailable handling an
   const downloadButton = await source("components/marketplace/DownloadButton.tsx");
   assert.match(downloadButton, /\/api\/download\/\$\{orderItemId\}\?locale=\$\{locale\}/);
   const uploader = await source("components/upload/FileUploader.tsx");
-  assert.match(uploader, /\/api\/upload\?locale=\$\{locale\}/);
+  assert.match(uploader, /\/api\/upload\?locale=\$\{encodeURIComponent\(locale\)\}/);
 });
 
 test("unavailable state presents an explicit non-dismissable blocker", async () => {

@@ -2,8 +2,8 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { consultations, consultationStatusHistory, consultationNotes, consultationFiles, notifications, user, platformSettings, consultationDiagnoses, consultationRequests, prescriptions, patientProfiles } from "@/db/schema";
-import { eq, desc, and, isNull, isNotNull } from "drizzle-orm";
+import { consultations, consultationStatusHistory, consultationNotes, consultationFiles, patientFileUploads, notifications, user, platformSettings, consultationDiagnoses, consultationRequests, prescriptions, patientProfiles } from "@/db/schema";
+import { eq, desc, and, isNull, isNotNull, inArray, gt } from "drizzle-orm";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
@@ -63,9 +63,27 @@ export async function createConsultation(data: {
   symptoms?: string;
   durationOfIllness?: string;
   medicalHistory?: string;
+  uploadedFileIds?: string[];
 }) {
   const session = await getSession();
+  if (session.user.role !== "patient") throw new Error("Patient access required");
+  if (
+    data.uploadedFileIds !== undefined &&
+    (!Array.isArray(data.uploadedFileIds) ||
+      data.uploadedFileIds.length > 5 ||
+      data.uploadedFileIds.some(
+        (id) => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id),
+      ))
+  ) {
+    throw new Error("Invalid file attachments");
+  }
+  const uploadedFileIds = Array.from(new Set(data.uploadedFileIds ?? []));
+  if (uploadedFileIds.length !== (data.uploadedFileIds ?? []).length) {
+    throw new Error("Invalid file attachments");
+  }
+
   const id = crypto.randomUUID();
+  const now = new Date();
   const [feeSetting] = await db
     .select({ value: platformSettings.value })
     .from(platformSettings)
@@ -84,8 +102,8 @@ export async function createConsultation(data: {
       medicalHistory: data.medicalHistory || null,
       status: "draft",
       fee,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: now,
+      updatedAt: now,
     });
 
     await tx.insert(consultationStatusHistory).values({
@@ -93,8 +111,48 @@ export async function createConsultation(data: {
       consultationId: id,
       status: "draft",
       changedBy: session.user.id,
-      createdAt: new Date(),
+      createdAt: now,
     });
+
+    if (uploadedFileIds.length > 0) {
+      const pendingFiles = await tx
+        .select()
+        .from(patientFileUploads)
+        .where(
+          and(
+            inArray(patientFileUploads.id, uploadedFileIds),
+            eq(patientFileUploads.ownerId, session.user.id),
+            eq(patientFileUploads.status, "ready"),
+            gt(patientFileUploads.expiresAt, now),
+          ),
+        )
+        .for("update");
+      if (pendingFiles.length !== uploadedFileIds.length) {
+        throw new Error("One or more attachments are unavailable. Upload them again.");
+      }
+
+      await tx.insert(consultationFiles).values(
+        pendingFiles.map((file) => ({
+          id: crypto.randomUUID(),
+          consultationId: id,
+          fileName: file.fileName,
+          fileUrl: null,
+          objectKey: file.objectKey,
+          fileType: file.fileType,
+          fileSize: file.fileSize,
+          uploadedBy: session.user.id,
+          createdAt: now,
+        })),
+      );
+      await tx
+        .delete(patientFileUploads)
+        .where(
+          and(
+            inArray(patientFileUploads.id, uploadedFileIds),
+            eq(patientFileUploads.ownerId, session.user.id),
+          ),
+        );
+    }
   });
 
   revalidatePath("/dashboard/patient/consultations");
@@ -135,7 +193,13 @@ export async function getConsultation(id: string) {
     : [];
 
   const files = await db
-    .select()
+    .select({
+      id: consultationFiles.id,
+      fileName: consultationFiles.fileName,
+      fileType: consultationFiles.fileType,
+      fileSize: consultationFiles.fileSize,
+      createdAt: consultationFiles.createdAt,
+    })
     .from(consultationFiles)
     .where(eq(consultationFiles.consultationId, id))
     .orderBy(desc(consultationFiles.createdAt));

@@ -42,7 +42,11 @@ export default async function ClinicianConsultationDetailPage({ params }: { para
     .orderBy(desc(consultationNotes.createdAt));
 
   const files = await db
-    .select()
+    .select({
+      id: consultationFiles.id,
+      fileName: consultationFiles.fileName,
+      fileType: consultationFiles.fileType,
+    })
     .from(consultationFiles)
     .where(eq(consultationFiles.consultationId, params.id))
     .orderBy(desc(consultationFiles.createdAt));

@@ -41,7 +41,11 @@ export default async function ConsultationDetailPage({ params }: { params: { id:
     .orderBy(desc(consultationStatusHistory.createdAt));
 
   const files = await db
-    .select()
+    .select({
+      id: consultationFiles.id,
+      fileName: consultationFiles.fileName,
+      fileType: consultationFiles.fileType,
+    })
     .from(consultationFiles)
     .where(eq(consultationFiles.consultationId, params.id))
     .orderBy(desc(consultationFiles.createdAt));

@@ -107,13 +107,15 @@ test("contact endpoint is validated, rate-limited, and replaces the unvalidated 
   );
 });
 
-test("upload route derives an allowlisted extension from MIME, not the uploaded filename", async () => {
+test("patient upload flow derives an allowlisted extension and verifies file signatures", async () => {
   const route = await source("app/api/upload/route.ts");
-  const helper = await source("lib/upload/safe-file.ts");
+  const helper = await source("lib/patient-files/policy.mjs");
 
-  assert.match(helper, /extensionForMime/);
-  assert.match(route, /extensionForMime\(file\.type\)/);
-  assert.doesNotMatch(route, /file\.name\.split\("\."\)/);
+  assert.match(route, /createPatientUploadIntent/);
+  assert.match(helper, /validatePatientFileIntent/);
+  assert.match(helper, /signatures/);
+  assert.match(helper, /validatePatientFile/);
+  assert.doesNotMatch(route, /file\.name|public[\\/]uploads/);
 });
 
 test("FAQ and contact routes exist and are CMS-backed/accessible", async () => {

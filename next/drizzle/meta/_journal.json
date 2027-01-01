@@ -50,6 +50,27 @@
       "when": 1798620374838,
       "tag": "0006_consent_acceptances",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798654691569,
+      "tag": "0007_patient_file_uploads",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798655298898,
+      "tag": "0008_consultation_file_object_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798659423622,
+      "tag": "0009_atomic_patient_upload_limit",
+      "breakpoints": true
     }
   ]
 }
