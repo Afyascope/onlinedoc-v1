@@ -1,3 +1,5 @@
+import { MAX_UPLOAD_BYTES as PATIENT_MAX_UPLOAD_BYTES } from "@/lib/patient-files/policy.mjs";
+
 const MIME_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -6,7 +8,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = PATIENT_MAX_UPLOAD_BYTES;
 
 export function isAllowedUploadMime(mime: string): boolean {
   return Object.prototype.hasOwnProperty.call(MIME_EXTENSIONS, mime);

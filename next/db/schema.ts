@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { pgTable, text, timestamp, boolean, integer, decimal, date, time, jsonb, uniqueIndex, index, type AnyPgColumn } from "drizzle-orm/pg-core";
+import type { PatientMedicalHistoryInput } from "@/lib/patient-medical-history";
 
 // ── Better Auth tables ──
 
@@ -64,6 +65,7 @@ export const appointments = pgTable("appointments", {
   id: text("id").primaryKey(),
   patientId: text("patient_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   clinicianId: text("clinician_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  bookingRequestId: text("booking_request_id"),
   title: text("title").notNull(),
   description: text("description"),
   date: date("date").notNull(),
@@ -72,9 +74,32 @@ export const appointments = pgTable("appointments", {
   type: text("type").notNull().default("in_person"),
   status: text("status").notNull().default("scheduled"),
   notes: text("notes"),
+  confirmedAt: timestamp("confirmed_at"),
+  completedAt: timestamp("completed_at"),
+  cancelledAt: timestamp("cancelled_at"),
+  cancellationReason: text("cancellation_reason"),
+  noShowAt: timestamp("no_show_at"),
+  rescheduledFromId: text("rescheduled_from_id").references((): AnyPgColumn => appointments.id),
+  rescheduledToId: text("rescheduled_to_id").references((): AnyPgColumn => appointments.id),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}, (table) => [
+  uniqueIndex("appointments_booking_request_id_unique").on(table.bookingRequestId),
+  index("appointments_patient_date_idx").on(table.patientId, table.date),
+  index("appointments_clinician_date_idx").on(table.clinicianId, table.date),
+]);
+
+export const appointmentStatusHistory = pgTable("appointment_status_history", {
+  id: text("id").primaryKey(),
+  appointmentId: text("appointment_id").notNull().references(() => appointments.id, { onDelete: "cascade" }),
+  previousStatus: text("previous_status"),
+  newStatus: text("new_status").notNull(),
+  changedBy: text("changed_by").notNull().references(() => user.id),
+  reason: text("reason"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("appointment_status_history_appointment_created_idx").on(table.appointmentId, table.createdAt),
+]);
 
 export const medicalRecords = pgTable("medical_records", {
   id: text("id").primaryKey(),
@@ -211,12 +236,32 @@ export const consultationFiles = pgTable("consultation_files", {
   id: text("id").primaryKey(),
   consultationId: text("consultation_id").notNull().references(() => consultations.id, { onDelete: "cascade" }),
   fileName: text("file_name").notNull(),
-  fileUrl: text("file_url").notNull(),
+  fileUrl: text("file_url"),
+  objectKey: text("object_key").unique(),
   fileType: text("file_type").notNull(),
   fileSize: integer("file_size"),
   uploadedBy: text("uploaded_by").notNull().references(() => user.id),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const patientFileUploads = pgTable(
+  "patient_file_uploads",
+  {
+    id: text("id").primaryKey(),
+    ownerId: text("owner_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    objectKey: text("object_key").notNull().unique(),
+    fileName: text("file_name").notNull(),
+    fileType: text("file_type").notNull(),
+    fileSize: integer("file_size").notNull(),
+    status: text("status").notNull().default("uploading"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull(),
+  },
+  (table) => [
+    index("patient_file_uploads_owner_status_idx").on(table.ownerId, table.status),
+    index("patient_file_uploads_expiry_idx").on(table.expiresAt),
+  ],
+);
 
 export const notifications = pgTable("notifications", {
   id: text("id").primaryKey(),
@@ -238,6 +283,128 @@ export const patientProfiles = pgTable("patient_profiles", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+export const patientMedicalHistories = pgTable("patient_medical_histories", {
+  patientId: text("patient_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("draft"),
+  conditionsReview: text("conditions_review").notNull().default("unanswered"),
+  allergiesReview: text("allergies_review").notNull().default("unanswered"),
+  medicationsReview: text("medications_review").notNull().default("unanswered"),
+  reviewedSections: jsonb("reviewed_sections").$type<string[]>().notNull().default([]),
+  lifestyle: jsonb("lifestyle").$type<PatientMedicalHistoryInput["lifestyle"]>().notNull().default({
+    smokingStatus: "",
+    alcoholUse: "",
+    physicalActivity: "",
+    other: "",
+  }),
+  reproductiveHealth: jsonb("reproductive_health").$type<PatientMedicalHistoryInput["reproductiveHealth"]>().notNull().default({
+    relevant: null,
+    pregnancyStatus: "",
+    gravidity: null,
+    parity: null,
+    menstrualHistory: "",
+    details: "",
+  }),
+  otherChronicConcerns: text("other_chronic_concerns"),
+  additionalInformation: text("additional_information"),
+  revision: integer("revision").notNull().default(1),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  lastUpdatedAt: timestamp("last_updated_at").notNull().defaultNow(),
+}, (table) => [
+  index("patient_medical_histories_status_idx").on(table.status),
+]);
+
+export const medicalHistoryConditions = pgTable("medical_history_conditions", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  conditionName: text("condition_name").notNull(),
+  diagnosedOn: date("diagnosed_on"),
+  diagnosedYear: integer("diagnosed_year"),
+  status: text("status").notNull(),
+  details: text("details"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_conditions_patient_idx").on(table.patientId),
+]);
+
+export const medicalHistoryAllergies = pgTable("medical_history_allergies", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  category: text("category").notNull(),
+  allergen: text("allergen").notNull(),
+  reaction: text("reaction").notNull(),
+  severity: text("severity"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_allergies_patient_idx").on(table.patientId),
+]);
+
+export const medicalHistoryMedications = pgTable("medical_history_medications", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  medicationName: text("medication_name").notNull(),
+  strength: text("strength"),
+  dose: text("dose"),
+  route: text("route"),
+  frequency: text("frequency"),
+  reason: text("reason"),
+  startDate: date("start_date"),
+  currentlyTaking: boolean("currently_taking").default(true),
+  obtainedOutsideOnlineDoc: boolean("obtained_outside_onlinedoc").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_medications_patient_idx").on(table.patientId),
+]);
+
+export const medicalHistorySurgeries = pgTable("medical_history_surgeries", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  procedure: text("procedure").notNull(),
+  procedureDate: date("procedure_date"),
+  approximateYear: integer("approximate_year"),
+  facility: text("facility"),
+  details: text("details"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_surgeries_patient_idx").on(table.patientId),
+]);
+
+export const medicalHistoryHospitalisations = pgTable("medical_history_hospitalisations", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  facility: text("facility"),
+  admissionDate: date("admission_date"),
+  approximateYear: integer("approximate_year"),
+  details: text("details"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_hospitalisations_patient_idx").on(table.patientId),
+]);
+
+export const medicalHistoryFamily = pgTable("medical_history_family", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  condition: text("condition").notNull(),
+  relationship: text("relationship").notNull(),
+  details: text("details"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_family_patient_idx").on(table.patientId),
+]);
+
+export const medicalHistoryFiles = pgTable("medical_history_files", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull().references(() => patientMedicalHistories.patientId, { onDelete: "cascade" }),
+  objectKey: text("object_key").notNull().unique(),
+  fileName: text("file_name").notNull(),
+  fileType: text("file_type").notNull(),
+  fileSize: integer("file_size").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("medical_history_files_patient_idx").on(table.patientId),
+]);
 
 export const clinicianProfiles = pgTable("clinician_profiles", {
   userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),

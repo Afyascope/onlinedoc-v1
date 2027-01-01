@@ -53,6 +53,12 @@ function isRouteMatch(pathname: string, patterns: string[]): boolean {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+  if (pathname === '/uploads' || pathname.startsWith('/uploads/')) {
+    return new NextResponse(null, {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
   const pathnameIsMissingLocale = i18n.locales.every(
     locale => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
   )
@@ -113,7 +119,10 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Exclude API routes, Next.js internals, and static assets so they are never
-  // treated as locale-prefixed pages (and never matched by the [locale] route).
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt|sitemap.xml|images|uploads|logo\\.png|og-default\\.png|favicon|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|pdf|woff2?|ttf|otf|txt|xml|webmanifest)$).*)']
+  // Legacy public uploads are matched separately so they can be denied before
+  // Next serves files from the public directory.
+  matcher: [
+    '/uploads/:path*',
+    '/((?!api|_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest|robots.txt|sitemap.xml|images|logo\\.png|og-default\\.png|favicon|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|pdf|woff2?|ttf|otf|txt|xml|webmanifest)$).*)',
+  ],
 }

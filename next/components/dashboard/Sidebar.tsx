@@ -46,6 +46,7 @@ const navConfig: Record<UserRole, NavItem[]> = {
     { label: "Overview", href: "/dashboard/patient", icon: <IconDashboard size={20} /> },
     { label: "Consultations", href: "/dashboard/patient/consultations", icon: <IconMessageChatbot size={20} /> },
     { label: "Appointments", href: "/dashboard/patient/appointments", icon: <IconCalendarDue size={20} /> },
+    { label: "Medical History", href: "/dashboard/patient/medical-history", icon: <IconClipboardList size={20} /> },
     { label: "Medical Records", href: "/dashboard/patient/records", icon: <IconFiles size={20} /> },
     { label: "Prescriptions", href: "/dashboard/patient/prescriptions", icon: <IconPill size={20} /> },
     { label: "Payments", href: "/dashboard/patient/payments", icon: <IconCreditCard size={20} /> },

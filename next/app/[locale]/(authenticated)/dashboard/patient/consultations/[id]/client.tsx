@@ -39,7 +39,6 @@ interface StatusEvent {
 interface File {
   id: string;
   fileName: string;
-  fileUrl: string;
   fileType: string;
 }
 
@@ -106,7 +105,7 @@ export function PatientConsultationDetailClient({
               <ActivityCard title="Attachments">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {files.map((f) => (
-                    <a key={f.id} href={f.fileUrl} target="_blank" rel="noopener noreferrer"
+                    <a key={f.id} href={`/api/consultation-files/${encodeURIComponent(f.id)}`} target="_blank" rel="noopener noreferrer"
                       className="flex items-center gap-2 p-3 rounded-xl border border-border hover:border-brand/20 transition-colors">
                       <IconFileDescription size={20} className="text-brand shrink-0" />
                       <span className="text-xs text-neutral-700 truncate">{f.fileName}</span>

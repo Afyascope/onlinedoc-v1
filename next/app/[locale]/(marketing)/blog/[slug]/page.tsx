@@ -81,26 +81,52 @@ export default async function SingleArticlePage({
         seo: { populate: ["metaImage"] },
         localizations: { fields: ["slug", "locale"] },
         image: { fields: ["url", "alternativeText", "width", "height"] },
-        categories: { fields: ["name", "slug"] },
+        categories: { fields: ["name"] },
         conditions: {
           fields: ["name", "slug", "locale", "shortDescription"],
           populate: { image: { fields: ["url", "alternativeText"] } },
         },
         treatments: {
           fields: ["name", "slug", "locale", "description"],
-          populate: { image: { fields: ["url", "alternativeText"] } },
         },
         medicalTests: {
           fields: ["name", "slug", "locale", "shortDescription"],
-          populate: { image: { fields: ["url", "alternativeText"] } },
         },
         healthGuides: {
           fields: ["title", "slug", "locale", "shortDescription"],
-          populate: { image: { fields: ["url", "alternativeText"] } },
         },
         nutritionGuides: {
           fields: ["title", "slug", "locale", "shortDescription"],
           populate: { image: { fields: ["url", "alternativeText"] } },
+        },
+        dynamic_zone: {
+          on: {
+            "dynamic-zone.related-articles": {
+              fields: ["heading", "sub_heading"],
+              populate: {
+                articles: {
+                  fields: [
+                    "title",
+                    "slug",
+                    "description",
+                    "articleType",
+                    "publishedAt",
+                    "updatedAt",
+                    "locale",
+                  ],
+                  populate: {
+                    image: { fields: ["url", "alternativeText"] },
+                    categories: { fields: ["name"] },
+                  },
+                },
+                CTA: true,
+              },
+            },
+            "dynamic-zone.cta": {
+              fields: ["heading", "sub_heading"],
+              populate: { CTAs: true },
+            },
+          },
         },
       },
     },

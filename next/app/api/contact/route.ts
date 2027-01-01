@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email/send";
 import { emailRateLimit } from "@/lib/email/rate-limit";
 import { validateContactInput } from "@/lib/contact/validation";
+import { getContactRecipient } from "@/lib/contact/recipient.mjs";
 
 function clientKey(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
   }
 
   const result = await sendEmail({
-    to: process.env.CONTACT_EMAIL || process.env.EMAIL_REPLY_TO || "support@onlinedoc.co.ke",
+    to: getContactRecipient(),
     replyTo: validation.value.email,
     subject: `New inquiry from ${validation.value.name}`,
     template: "contact-message",
