@@ -5,11 +5,25 @@ import { MetricCard } from "@/components/dashboard/MetricCard";
 import { ActivityCard } from "@/components/dashboard/ActivityCard";
 import { EmptyState } from "@/components/dashboard/EmptyState";
 import { QuickActionsCard } from "@/components/dashboard/QuickActionsCard";
+import { MedicalHistoryOnboardingPrompt } from "@/components/medical-history/OnboardingPrompt";
 import { PatientConsultationsList } from "./consultations-list";
 import { getPatientOverview } from "./data";
+import { localizedPath } from "@/lib/locale-path.mjs";
 import { IconCalendarDue, IconPill, IconFiles, IconMessageChatbot, IconCalendarPlus, IconClipboardList, IconMessage2, IconRefresh } from "@tabler/icons-react";
 
-export default async function PatientDashboard() {
+const medicalHistorySectionLabels: Record<string, string> = {
+  conditions: "medical conditions",
+  allergies: "allergies",
+  medications: "current medications",
+  surgeries: "surgical history",
+  hospitalisations: "hospitalisation history",
+  familyHistory: "family history",
+  lifestyle: "lifestyle",
+  reproductiveHealth: "reproductive health",
+  additionalInformation: "additional information",
+};
+
+export default async function PatientDashboard({ params }: { params: { locale: string } }) {
   const data = await getPatientOverview();
 
   return (
@@ -20,6 +34,54 @@ export default async function PatientDashboard() {
       />
 
       <DashboardShell>
+        {data.patientId && data.medicalHistory && (
+          <>
+            <MedicalHistoryOnboardingPrompt
+              patientId={data.patientId}
+              complete={data.medicalHistory.complete}
+            />
+            <ActivityCard title="Medical History">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className={`text-sm font-semibold ${data.medicalHistory.complete ? "text-green-700" : "text-amber-800"}`}>
+                    {data.medicalHistory.complete ? "Essential information complete" : "Needs your attention"}
+                  </p>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    {data.medicalHistory.lastUpdatedAt
+                      ? `Last updated ${data.medicalHistory.lastUpdatedAt.toLocaleDateString()}`
+                      : "No medical history saved yet"}
+                  </p>
+                  {data.medicalHistory.missingSections.length > 0 && (
+                    <p className="mt-2 text-sm text-neutral-600">
+                      Essential sections to answer: {data.medicalHistory.missingSections.map((section) => medicalHistorySectionLabels[section]).join(", ")}.
+                    </p>
+                  )}
+                  {data.medicalHistory.missingSections.length === 0 && !data.medicalHistory.complete && (
+                    <p className="mt-2 text-sm text-neutral-600">
+                      Your answers are saved as a draft. Review the record and mark it complete when ready.
+                    </p>
+                  )}
+                  {data.medicalHistory.unreviewedOptionalSections.length > 0 && (
+                    <p className="mt-2 text-xs text-neutral-500">
+                      Optional sections not yet reviewed: {data.medicalHistory.unreviewedOptionalSections.map((section) => medicalHistorySectionLabels[section]).join(", ")}.
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <a href={localizedPath(params.locale, "/dashboard/patient/medical-history")} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover">
+                    {data.medicalHistory.exists ? "Review or update" : "Complete history"}
+                  </a>
+                  {data.medicalHistory.exists && (
+                    <a href="/api/documents/medical-history" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary hover:bg-neutral-50">
+                      Download PDF
+                    </a>
+                  )}
+                </div>
+              </div>
+            </ActivityCard>
+          </>
+        )}
+
         <MetricGrid>
           <MetricCard
             title="Active Consultations"

@@ -1,0 +1,1 @@
+ALTER TABLE "medical_history_medications" ALTER COLUMN "currently_taking" DROP NOT NULL;

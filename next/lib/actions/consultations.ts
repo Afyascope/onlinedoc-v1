@@ -13,6 +13,8 @@ import { consultationFee } from "@/lib/config";
 import { loadSelectableResources } from "@/lib/catalogue/service";
 import { parseNewPrescriptionFrequency } from "@/lib/prescriptions/frequency";
 import { hasCompletedPatientProfile } from "@/lib/patient-profile-server";
+import { getPatientMedicalHistoryCompletion } from "@/lib/patient-medical-history-server";
+import { requiresCompletedMedicalHistoryForConsultation } from "@/lib/patient-medical-history";
 import { assertPatientConsent, getRequestConsentLocale } from "@/lib/consent/server";
 import { validateDateOfBirth } from "@/lib/patient-profile.mjs";
 import {
@@ -68,6 +70,28 @@ export async function createConsultation(data: {
   const session = await getSession();
   if (session.user.role !== "patient") throw new Error("Patient access required");
   if (
+    !data ||
+    !["general", "follow_up", "urgent"].includes(data.consultationType) ||
+    typeof data.title !== "string" ||
+    data.title.trim().length < 1 ||
+    data.title.trim().length > 160 ||
+    (data.symptoms !== undefined && (typeof data.symptoms !== "string" || data.symptoms.length > 5000)) ||
+    (data.durationOfIllness !== undefined && (typeof data.durationOfIllness !== "string" || data.durationOfIllness.length > 200)) ||
+    (data.medicalHistory !== undefined && (typeof data.medicalHistory !== "string" || data.medicalHistory.length > 5000))
+  ) {
+    throw new Error("Enter valid consultation details");
+  }
+  if (requiresCompletedMedicalHistoryForConsultation(data.consultationType)) {
+    const history = await getPatientMedicalHistoryCompletion(session.user.id);
+    if (!history.complete) {
+      return {
+        error: "Complete essential medical history before requesting a regular consultation.",
+        code: "MEDICAL_HISTORY_INCOMPLETE",
+        missingSections: history.missingSections,
+      };
+    }
+  }
+  if (
     data.uploadedFileIds !== undefined &&
     (!Array.isArray(data.uploadedFileIds) ||
       data.uploadedFileIds.length > 5 ||
@@ -96,7 +120,7 @@ export async function createConsultation(data: {
       id,
       patientId: session.user.id,
       consultationType: data.consultationType,
-      title: data.title,
+      title: data.title.trim(),
       symptoms: data.symptoms || null,
       durationOfIllness: data.durationOfIllness || null,
       medicalHistory: data.medicalHistory || null,

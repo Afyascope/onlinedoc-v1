@@ -10,7 +10,7 @@
     "migrate": "drizzle-kit migrate",
     "migrate:generate": "drizzle-kit generate",
     "migrate:validate": "node scripts/validate-migrations.mjs",
-    "test": "node --test",
+    "test": "node --import tsx --test",
     "storage:check:patient-files": "NODE_OPTIONS='--conditions=react-server' node --import tsx scripts/check-patient-file-storage.ts",
     "start": "next start",
     "clean": "rm -rf .next && rm -rf node_modules && npm i",

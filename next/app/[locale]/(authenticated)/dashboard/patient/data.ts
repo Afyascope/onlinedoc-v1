@@ -3,6 +3,7 @@ import { consultations, appointments, prescriptions, medicalRecords } from "@/db
 import { eq, and, gte, lte, count } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { getPatientMedicalHistoryCompletion } from "@/lib/patient-medical-history-server";
 
 async function getUserId() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -11,7 +12,7 @@ async function getUserId() {
 
 export async function getPatientOverview() {
   const userId = await getUserId();
-  if (!userId) return { activeConsultations: 0, upcomingAppointments: 0, prescriptions: 0, medicalRecords: 0, recentConsultations: [], appointments: [] };
+  if (!userId) return { patientId: "", activeConsultations: 0, upcomingAppointments: 0, prescriptions: 0, medicalRecords: 0, recentConsultations: [], appointments: [], medicalHistory: null };
 
   const now = new Date();
   const thirtyDaysDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -67,13 +68,16 @@ export async function getPatientOverview() {
     ))
     .orderBy(appointments.date)
     .limit(5);
+  const medicalHistory = await getPatientMedicalHistoryCompletion(userId);
 
   return {
+    patientId: userId,
     activeConsultations: activeCons?.count ?? 0,
     upcomingAppointments: upcomingApts?.count ?? 0,
     prescriptions: rxCount?.count ?? 0,
     medicalRecords: recCount?.count ?? 0,
     recentConsultations: recent,
     appointments: apts,
+    medicalHistory,
   };
 }

@@ -7,6 +7,7 @@ import { ClinicianConsultationDetailClient } from "./client";
 import { requireApprovedClinician } from "@/lib/clinician-access";
 import { getConsultationClinicalSelections } from "@/lib/catalogue/service";
 import { normalizeWhatsAppPhoneNumber } from "@/lib/whatsapp.mjs";
+import { getMedicalHistoryForConsultation } from "@/lib/actions/medical-history";
 
 export default async function ClinicianConsultationDetailPage({ params }: { params: { id: string } }) {
   await requireApprovedClinician();
@@ -28,6 +29,7 @@ export default async function ClinicianConsultationDetailPage({ params }: { para
   if (c.clinicianId !== userId) {
     return <div className="p-8 text-center text-neutral-500">Consultation not found.</div>;
   }
+  const patientMedicalHistory = await getMedicalHistoryForConsultation(params.id);
 
   const statusHistory = await db
     .select()
@@ -79,6 +81,7 @@ export default async function ClinicianConsultationDetailPage({ params }: { para
       files={files}
       patient={patient[0] || null}
       patientWhatsappAvailable={patientWhatsappAvailable}
+      patientMedicalHistory={patientMedicalHistory}
       userId={userId || ""}
       canAssign={canAssign}
       diagnoses={diagnoses}

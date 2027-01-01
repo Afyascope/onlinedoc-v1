@@ -71,6 +71,34 @@
       "when": 1798659423622,
       "tag": "0009_atomic_patient_upload_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798812601129,
+      "tag": "0010_tearful_agent_brand",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798820451470,
+      "tag": "0011_powerful_calypso",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798820642648,
+      "tag": "0012_next_black_bolt",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798820708777,
+      "tag": "0013_fat_iron_fist",
+      "breakpoints": true
     }
   ]
 }

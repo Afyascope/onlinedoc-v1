@@ -15,6 +15,8 @@ import { updateConsultationStatus, getCommunicationLink, completeConsultation } 
 import { PRESCRIPTION_FREQUENCY_OPTIONS, isSupportedPrescriptionFrequency } from "@/lib/prescriptions/frequency";
 import { formatPrescription } from "@/lib/prescriptions/display";
 import { format } from "date-fns";
+import { ClinicianMedicalHistorySummary } from "@/components/medical-history/ClinicianSummary";
+import type { PatientMedicalHistoryRecord } from "@/lib/patient-medical-history";
 import {
   IconUser, IconFileDescription, IconStethoscope, IconCheck, IconTrash,
   IconFlask, IconScan, IconPill, IconPlus, IconDownload, IconAlertTriangle,
@@ -96,7 +98,7 @@ interface SelectedPrescription {
 }
 
 export function ClinicianConsultationDetailClient({
-  consultation: c, statusHistory, notes, files, patient, patientWhatsappAvailable, userId, canAssign,
+  consultation: c, statusHistory, notes, files, patient, patientWhatsappAvailable, patientMedicalHistory, userId, canAssign,
   diagnoses = [], requests = [], prescriptionItems = [],
 }: {
   consultation: Consultation;
@@ -105,6 +107,7 @@ export function ClinicianConsultationDetailClient({
   files: File[];
   patient: Patient | null;
   patientWhatsappAvailable: boolean;
+  patientMedicalHistory: PatientMedicalHistoryRecord | null;
   userId: string;
   canAssign: boolean;
   diagnoses?: DiagnosisRow[];
@@ -229,6 +232,8 @@ export function ClinicianConsultationDetailClient({
                 <p className="text-sm text-neutral-500">Patient info unavailable</p>
               )}
             </ActivityCard>
+
+            <ClinicianMedicalHistorySummary record={patientMedicalHistory} consultationId={c.id} />
 
             <ActivityCard title="Consultation Details">
               <div className="grid grid-cols-2 gap-4">
